@@ -1,0 +1,1 @@
+return { bar = "rgba(15171791)", bar_inactive = "rgba(1517177d)", text = "rgba(f4f4f5ff)", text_inactive = "rgba(f4f4f580)", hover = "rgba(f4f4f521)", close = "rgba(d9484fb8)", active = "rgba(ffffff1c)", inactive = "rgba(ffffff0f)", mark = "rgba(e2e2e76b)", ink = "rgba(f4f4f5ff)", bar_glass = false, blur = 6 }

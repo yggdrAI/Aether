@@ -1,0 +1,1 @@
+../../mono-apps/ui/Note.qml

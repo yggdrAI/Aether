@@ -1,0 +1,1 @@
+../../mono/components/AppIcon.qml

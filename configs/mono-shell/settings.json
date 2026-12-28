@@ -1,0 +1,16 @@
+{
+    "barExtras": "never",
+    "clock": "24",
+    "dnd": false,
+    "dndUntil": 0,
+    "greyscaleWallpaper": false,
+    "island": true,
+    "islandNotes": true,
+    "night": false,
+    "nightTemperature": 4000,
+    "overBar": false,
+    "radios": "",
+    "recordAudio": "system",
+    "toastSeconds": 6,
+    "wallpaper": "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+}

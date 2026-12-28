@@ -1,0 +1,35 @@
+import QtQuick
+import QtQuick.Shapes
+
+// Solid icons of the status bar: filled shapes with round ends, and a slash with a clear gap for "off". Drawn for this
+// desktop as finished outlines, each a single shape, so they stay sharp at any size. The names are the same as in Lucide.qml.
+// "ghost" is a second icon, faint and underneath: the full scale of a level.
+Item {
+    id: root
+    property string name
+    property string ghost: ""
+    property real size: 18
+    property color color: Theme.text
+    property bool soft: false // a change of icon fades instead of jumping
+    property string shown: name
+    onNameChanged: if (soft && visible) turn.restart(); else shown = name
+    SequentialAnimation {
+        id: turn
+        NumberAnimation { target: face; property: "opacity"; to: 0; duration: Theme.ms(70) }
+        ScriptAction { script: root.shown = root.name }
+        NumberAnimation { target: face; property: "opacity"; to: 1; duration: Theme.ms(90) }
+    }
+    readonly property var paths: ({
+@PATHS@
+    })
+    implicitWidth: size; implicitHeight: size
+    component Form: Shape {
+        id: form
+        property string d
+        width: 24; height: 24; scale: root.size / 24; transformOrigin: Item.TopLeft
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath { strokeWidth: -1; fillColor: root.color; fillRule: ShapePath.OddEvenFill; PathSvg { path: form.d } }
+    }
+    Loader { active: root.ghost !== ""; sourceComponent: Form { d: root.paths[root.ghost] ?? ""; opacity: 0.3 } }
+    Form { id: face; d: root.paths[root.shown] ?? "" }
+}

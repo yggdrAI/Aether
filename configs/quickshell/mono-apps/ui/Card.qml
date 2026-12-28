@@ -1,0 +1,1 @@
+../../mono-wall/ui/Card.qml

@@ -1,0 +1,15 @@
+{
+    "blur": 6,
+    "border": 1,
+    "bright": false,
+    "highlight": 1,
+    "hue": 0.6,
+    "mode": "dynamic",
+    "opacity": 1,
+    "parts": {
+    },
+    "radius": 24,
+    "shadow": 1,
+    "strength": 0.35,
+    "tint": 1
+}

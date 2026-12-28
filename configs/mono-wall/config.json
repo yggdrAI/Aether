@@ -1,0 +1,242 @@
+{
+  "live": true,
+  "mute": true,
+  "perWorkspace": true,
+  "perMonitor": true,
+  "assign": {
+    "*:*": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/Personal/noctalia-wallpaper.png"
+    },
+    "*:1": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/ian-valerio-CAFq0pv9HjY-unsplash.jpg"
+    },
+    "*:2": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/Live/ink.frag"
+    },
+    "*:3": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/Nature/mist.png"
+    },
+    "*:4": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/Live/rain-city.frag"
+    },
+    "*:5": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/Minimalist/monolith.png"
+    },
+    "*:6": {
+      "type": "wallpaper",
+      "id": "/home/bhavya/Pictures/Wallpapers/Experimental/halftone.png"
+    }
+  },
+  "wallpapers": {},
+  "favourites": [],
+  "excluded": [],
+  "collections": [
+    {
+      "id": "mono",
+      "name": "Monochrome",
+      "fav": true,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Monochrome/contours.png",
+        "/home/bhavya/Pictures/Wallpapers/Architecture/colonnade.png",
+        "/home/bhavya/Pictures/Wallpapers/Minimalist/monolith.png",
+        "/home/bhavya/Pictures/Wallpapers/Nature/mist.png",
+        "/home/bhavya/Pictures/Wallpapers/Experimental/halftone.png"
+      ]
+    },
+    {
+      "id": "brutal",
+      "name": "Brutalist Architecture",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Architecture/colonnade.png"
+      ]
+    },
+    {
+      "id": "minimal",
+      "name": "Minimalist",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Minimalist/monolith.png",
+        "/home/bhavya/Pictures/Wallpapers/Monochrome/contours.png"
+      ]
+    },
+    {
+      "id": "abstract",
+      "name": "Abstract",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Abstract/ink.png",
+        "/home/bhavya/Pictures/Wallpapers/Experimental/interference.png",
+        "/home/bhavya/Pictures/Wallpapers/Live/ink.frag"
+      ]
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Nature/mist.png",
+        "/home/bhavya/Pictures/Wallpapers/Nature/stars.png",
+        "/home/bhavya/Pictures/Wallpapers/Live/mist.frag",
+        "/home/bhavya/Pictures/Wallpapers/Live/stars.frag"
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cyberpunk",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Cyberpunk/rain-city.png",
+        "/home/bhavya/Pictures/Wallpapers/Live/rain-city.frag"
+      ]
+    },
+    {
+      "id": "dark",
+      "name": "Dark Aesthetic",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Abstract/ink.png",
+        "/home/bhavya/Pictures/Wallpapers/Nature/stars.png",
+        "/home/bhavya/Pictures/Wallpapers/Cyberpunk/rain-city.png",
+        "/home/bhavya/Pictures/Wallpapers/Monochrome/contours.png"
+      ]
+    },
+    {
+      "id": "exp",
+      "name": "Experimental",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Experimental/halftone.png",
+        "/home/bhavya/Pictures/Wallpapers/Experimental/interference.png",
+        "/home/bhavya/Pictures/Wallpapers/Live/moire.frag",
+        "/home/bhavya/Pictures/Wallpapers/Live/contours.frag"
+      ]
+    },
+    {
+      "id": "photo",
+      "name": "Photography",
+      "fav": false,
+      "items": []
+    },
+    {
+      "id": "personal",
+      "name": "Personal Collection",
+      "fav": false,
+      "items": [
+        "/home/bhavya/Pictures/Wallpapers/Personal/noctalia-wallpaper.png"
+      ]
+    }
+  ],
+  "slideshows": [
+    {
+      "id": "my5uk06g10",
+      "name": "New slideshow",
+      "from": {
+        "kind": "category",
+        "value": "Unsorted"
+      },
+      "minutes": 30,
+      "order": "shuffle",
+      "exclude": [
+        "/home/bhavya/Pictures/Wallpapers/ian-valerio-CAFq0pv9HjY-unsplash.jpg"
+      ]
+    }
+  ],
+  "schedules": [
+    {
+      "id": "day",
+      "name": "Day and night",
+      "slots": [
+        {
+          "name": "Morning",
+          "at": "sunrise",
+          "source": {
+            "type": "wallpaper",
+            "id": "/home/bhavya/Pictures/Wallpapers/Nature/mist.png"
+          }
+        },
+        {
+          "name": "Afternoon",
+          "at": "12:00",
+          "source": {
+            "type": "wallpaper",
+            "id": "/home/bhavya/Pictures/Wallpapers/Minimalist/monolith.png"
+          }
+        },
+        {
+          "name": "Evening",
+          "at": "sunset-45",
+          "source": {
+            "type": "wallpaper",
+            "id": "/home/bhavya/Pictures/Wallpapers/Architecture/colonnade.png"
+          }
+        },
+        {
+          "name": "Night",
+          "at": "21:30",
+          "source": {
+            "type": "wallpaper",
+            "id": "/home/bhavya/Pictures/Wallpapers/Live/stars.frag"
+          }
+        }
+      ]
+    }
+  ],
+  "transition": {
+    "type": "crossfade",
+    "workspaceMs": 420,
+    "changeMs": 1100,
+    "pool": [
+      "crossfade",
+      "wipe",
+      "wave",
+      "grow",
+      "center"
+    ],
+    "perWorkspace": {}
+  },
+  "slideshow": {
+    "paused": false,
+    "minutes": 30,
+    "order": "shuffle"
+  },
+  "performance": {
+    "pause": "fullscreen",
+    "battery": true,
+    "holdShows": true,
+    "shaderFps": 30,
+    "shaderScale": 1,
+    "maxHeight": 1080,
+    "maxFps": 60,
+    "preload": true
+  },
+  "automation": {
+    "onWorkspace": false,
+    "randomOnStart": false,
+    "connect": {
+      "enabled": false,
+      "source": null
+    }
+  },
+  "theme": {
+    "terminal": false,
+    "launcher": false,
+    "panels": false,
+    "dock": false
+  },
+  "look": {
+    "grey": false,
+    "dim": 0
+  },
+  "location": {
+    "lat": null,
+    "lon": null
+  },
+  "folders": []
+}

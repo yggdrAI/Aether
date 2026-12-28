@@ -1,0 +1,20 @@
+{
+    "dock": "magnify",
+    "eco": "battery",
+    "intensity": 1,
+    "launcher": "scale",
+    "menus": "grow",
+    "minimise": "dock",
+    "notices": "slide",
+    "on": true,
+    "panels": "slide",
+    "parallax": true,
+    "preset": "cinematic",
+    "reduced": false,
+    "shadow": 1,
+    "speed": 1,
+    "spring": 0.35,
+    "stagger": true,
+    "windows": "scale",
+    "workspaces": "depth"
+}

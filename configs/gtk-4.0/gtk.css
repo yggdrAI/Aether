@@ -1,0 +1,10 @@
+@import url("mono.css");
+
+/* Window buttons. Main windows keep the room for three, but Hyprland's own buttons are drawn there
+   (~/.local/share/mono-bars), so every app has the same ones. Dialogs keep their own close button. */
+windowcontrols.end { border-spacing: 0; margin: 0; }
+windowcontrols.end button { min-width: 34px; min-height: 24px; margin: 0; padding: 0; border-radius: 8px; background: none; box-shadow: none; }
+windowcontrols.end button > image { background: none; box-shadow: none; padding: 0; }
+windowcontrols.end button:hover { background: alpha(currentColor, 0.13); }
+windowcontrols.end button.close:hover { background: #d9484f; color: white; }
+windowcontrols.end button.minimize, windowcontrols.end button.minimize ~ button { opacity: 0; }

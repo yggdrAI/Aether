@@ -1,0 +1,21 @@
+import QtQuick
+import qs.core
+import qs.ui
+import qs.components
+Page {
+    id: root
+    readonly property bool awake: D.nv.state === "active"
+    readonly property bool lite: Nav.page !== "gpu"
+    Hero { width: root.width - 10; view: "gpu"; title: (D.caps.gpu || "NVIDIA graphics").replace("NVIDIA GeForce ", "").replace(" GPU", ""); note: D.nv.hot ? "Slowed by heat" : D.nv.capped ? "Held back by its power limit" : root.awake ? (D.nv.idle ? "Awake, nothing to do" : "Working") : D.nv.state === "asleep" ? "Uses next to no power" : "Left alone so that it can fall asleep"; noteColor: D.nv.hot ? O.hot : D.nv.capped ? O.warm : O.dim; value: D.nv.util ?? null; word: root.awake ? "" : ({ asleep: "Asleep", resting: "Resting", none: "No card", error: "No answer" })[D.nv.state] ?? "–"
+        facts: [["Temperature", O.n(D.nv.temp, 0) + " °C", O.heat(D.nv.temp, D.conf.nvMax ?? 85)], ["Power", O.n(D.nv.watts, 1) + " of " + O.n(D.nv.limit, 0) + " W"], ["Graphics memory", O.gib(D.nv.used) + " of " + O.gib(D.nv.total) + " GiB"], ["Core clock", O.n(D.nv.core, 0) + " MHz"], ["Memory clock", O.n(D.nv.mem, 0) + " MHz"], ["Encoder, decoder", O.n(D.nv.enc, 0) + " %, " + O.n(D.nv.dec, 0) + " %"]] }
+    Flows {
+        component Tr: Panel { id: tr; property string k; property string name; property string u; property real to: 0; property real from: 0; property real least: 10; property real limit: 0; property color tone: O.acc; property var v; property int dig: 0; width: root.part(4); height: 196; title: name; aside: O.n(v, dig) + (v === null || v === undefined ? "" : u); asideColor: tone; Graph { width: parent.width; height: parent.height; facts: true; from: tr.from; to: tr.to; least: tr.least; limit: tr.limit; show: x => x.toFixed(tr.dig); lines: [[tr.k, tr.name, tr.tone]] } }
+        Tr { name: "Load"; k: "nv"; u: " %"; to: 100; v: D.nv.util } Tr { name: "Temperature"; k: "nvTemp"; u: " °C"; from: 30; to: 100; limit: D.conf.nvMax ?? 85; v: D.nv.temp; tone: O.warm } Tr { name: "Power"; k: "nvWatts"; u: " W"; least: 20; v: D.nv.watts; dig: 1 } Tr { name: "Graphics memory"; k: "nvMem"; u: " MiB"; to: (D.nv.total ?? 8589934592) / 1048576; v: D.nv.used ? D.nv.used / 1048576 : null; tone: O.ice }
+        Tr { name: "Core clock"; k: "nvClock"; u: " MHz"; to: D.nv.coreMax ?? 3105; v: D.nv.core } Tr { name: "Memory clock"; k: "nvMemClock"; u: " MHz"; to: D.nv.memMax ?? 8001; v: D.nv.mem; tone: O.ice } Tr { name: "Memory traffic"; k: "nvBus"; u: " %"; to: 100; v: D.nv.memUtil; tone: O.ice } Tr { name: "Fan, graphics side"; k: "fan2"; u: " rpm"; least: 3000; v: D.fans[1] } }
+    Flows {
+        Panel { width: root.part(3); height: 252; title: "Video"; aside: "Encoder and decoder"; legend: []; Graph { id: vg; width: parent.width; height: parent.height - 22; to: 100; unit: " %"; lines: [["nvEnc", "Encoder", O.acc], ["nvDec", "Decoder", O.ink]] } Legend { anchors.bottom: parent.bottom; lines: vg.lines } }
+        Panel { width: root.part(3); height: 252; title: "The card"; Column { width: parent.width; Fact { name: "Architecture"; value: D.caps.arch || "–" } Fact { name: "Driver"; value: D.caps.driver || "–" } Fact { name: "Connection now"; value: D.nv.gen ? "PCIe " + D.nv.gen + ".0 x" + D.nv.width : "–" } Fact { name: "Connection at most"; value: D.nv.genMax ? "PCIe " + D.nv.genMax + ".0 x" + D.nv.widthMax : "–" } Fact { name: "Power state"; value: D.nv.pstate !== null && D.nv.pstate !== undefined ? "P" + D.nv.pstate : "–" } Fact { name: "Slows itself at"; value: D.nv.slowAt ? D.nv.slowAt + " °C" : "–" } Fact { name: "Power limit can change"; value: D.nv.from ? O.n(D.nv.from, 0) + " to " + O.n(D.nv.to, 0) + " W" : "Not on this laptop" } } }
+        Panel { width: root.part(3); height: 252; title: "Keeping it awake"; icon: "visibility"; aside: (D.slow.nvUsers ?? []).length ? "" : "Nothing"
+            P { height: 60; color: O.ink; text: (D.slow.nvUsers ?? []).length ? D.slow.nvUsers.join(", ") : "No program of yours has the card open." }
+            P { anchors.bottom: parent.bottom; color: O.faint; font.pixelSize: 11; text: "Close these to let it sleep and save battery. This app never wakes the card and stops asking when nobody uses it. The card does not report a fan of its own: the laptop's sensors do. Clocks, voltage and fan curves cannot be set on this laptop, so there is no control for them." } } }
+}
