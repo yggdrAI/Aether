@@ -26,7 +26,7 @@
 
 <div align="center">
 
-![Aether Desktop](assets/screenshots/aether-desktop.png)
+![Aether Desktop](assets/screenshots/desktop.png)
 
 </div>
 
