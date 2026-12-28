@@ -18,13 +18,13 @@
 ---
 
 
-
-
 <div align="center">
-  <img src="assets/screenshots/aether-desktop.png"
-       alt="Aether Desktop"
-       width="100%">
+
+<img src="assets/screenshots/aether-desktop.png" alt="Aether desktop overview showing the integrated Hyprland environment" width="100%">
+
 </div>
+
+<p align="center"><sub>The Aether desktop at a glance — shell, panels and applications presented as one environment.</sub></p>
 
 ---
 
@@ -87,10 +87,14 @@ The result is intended to feel like one product rather than a pile of separately
 
 <div align="center">
 
-<img src="assets/screenshots/aether-dock.gif" alt="aether-dock" width="48%">
-<img src="assets/screenshots/aether-notifications.png" alt="aether-notifications" width="48%">
+<img src="assets/screenshots/aether-dock.gif" alt="Aether dock interaction, application launching and hover behaviour" width="48%">
+<img src="assets/screenshots/aether-notifications.png" alt="Aether notification centre and notification presentation" width="48%">
 
 </div>
+
+<p align="center"><sub>Notifications are collected into a consistent desktop surface, alongside the shell’s other quick-access controls.</sub></p>
+
+<p align="center"><sub>The dock brings launching, focusing and quick application access into a compact, animated surface.</sub></p>
 
 ---
 
@@ -153,22 +157,20 @@ Aether Shell is intended to be the connective layer for the rest of the ecosyste
 
 <div align="center">
 
-<img src="assets/screenshots/aether-dock.gif" alt="aether-dock" width="48%">
-<img src="assets/screenshots/aether-dynamic-island.gif" alt="aether-dynamic-island" width="48%">
+<img src="assets/screenshots/aether-dynamic-island.gif" alt="Aether Dynamic Island showing transient system feedback" width="100%">
 
 </div>
+
+<p align="center"><sub>The Dynamic Island surfaces short-lived events such as media, volume, microphone and connectivity changes without interrupting the workspace.</sub></p>
 
 <div align="center">
 
-<img src="assets/screenshots/aether-control-center.png" alt="aether-control-center" width="100%">
+<img src="assets/screenshots/aether-control-center.png" alt="Aether Control Center with desktop and system controls" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>The Control Center gathers frequently used desktop controls and system information in one place.</sub></p>
 
-<img src="assets/screenshots/aether-dock.gif" alt="aether-dock" width="100%">
-
-</div>
 
 ## Aether Wall
 
@@ -206,15 +208,12 @@ Aether Wall also provides a route for creating custom live wallpapers: a GLSL fr
 
 <div align="center">
 
-<img src="assets/screenshots/aether-themes.gif" alt="aether-themes" width="100%">
+<img src="assets/screenshots/aether-themes.gif" alt="Aether theme customisation and wallpaper-aware visual styling" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Theme controls coordinate colour, translucency and wallpaper-informed styling across Aether components.</sub></p>
 
-<img src="assets/screenshots/aether-themes.gif" alt="aether-themes" width="100%">
-
-</div>
 
 ## Aether Lock
 
@@ -236,9 +235,11 @@ The visual layer is separate from authentication. Aether does not need to replac
 
 <div align="center">
 
-<img src="assets/screenshots/aether-lock-screen.gif" alt="aether-lock-screen" width="100%">
+<img src="assets/screenshots/aether-lock-screen.gif" alt="Aether Lock custom animated lock-screen experience" width="100%">
 
 </div>
+
+<p align="center"><sub>Aether Lock pairs a custom visual presentation with the system authentication foundation.</sub></p>
 
 ## Aether Apps
 
@@ -275,15 +276,12 @@ Aether Apps also avoids directly editing files under `/usr/share` for personalis
 
 <div align="center">
 
-<img src="assets/screenshots/aether-application-manager.png" alt="aether-application-manager" width="100%">
+<img src="assets/screenshots/aether-application-manager.png" alt="Aether Apps application manager interface" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Aether Apps provides a central place to inspect, organise and manage installed applications.</sub></p>
 
-<img src="assets/screenshots/aether-application-manager.png" alt="aether-application-manager" width="100%">
-
-</div>
 
 ## Aether Keys
 
@@ -318,9 +316,11 @@ Wayland intentionally restricts global key observation. Aether Keys captures key
 
 <div align="center">
 
-<img src="assets/screenshots/aether-keystation.png" alt="aether-keystation" width="100%">
+<img src="assets/screenshots/aether-keystation.png" alt="Aether Keys shortcut discovery and management interface" width="100%">
 
 </div>
+
+<p align="center"><sub>Aether Keys makes shortcuts searchable and helps inspect conflicts before changing desktop bindings.</sub></p>
 
 ## Aether Files
 
@@ -348,15 +348,12 @@ Some parts are compiled Qt/KDE plugins. They may need rebuilding after significa
 
 <div align="center">
 
-<img src="assets/screenshots/aether-files-dolphin.png" alt="aether-files-dolphin" width="100%">
+<img src="assets/screenshots/aether-files-dolphin.png" alt="Dolphin file manager with Aether Files styling" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Aether Files gives Dolphin an Aether-specific visual treatment while retaining KDE’s established file-management foundation.</sub></p>
 
-<img src="assets/screenshots/aether-files-dolphin.png" alt="aether-files-dolphin" width="100%">
-
-</div>
 
 ## Aether Bars
 
@@ -379,11 +376,6 @@ Only the button hit areas intercept pointer input; the rest of the top strip can
 
 **Important:** Aether Bars is built against a specific Hyprland version. It must be rebuilt when the relevant Hyprland ABI changes. The shell includes a rebuild path and avoids blindly replacing a plugin while it is loaded.
 
-<div align="center">
-
-<img src="assets/screenshots/aether-dynamic-island.gif" alt="aether-dynamic-island" width="100%">
-
-</div>
 
 ## Aether Nexus
 
@@ -446,15 +438,12 @@ Commands are previewed and require confirmation before execution. Risky commands
 
 <div align="center">
 
-<img src="assets/screenshots/aether-launcher.gif" alt="aether-launcher" width="100%">
+<img src="assets/screenshots/aether-launcher.gif" alt="Aether Nexus launcher and command interface" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Aether Nexus unifies application and window search with commands, workflows and assistant access.</sub></p>
 
-<img src="assets/screenshots/aether-launcher.gif" alt="aether-launcher" width="100%">
-
-</div>
 
 ## Aether Sonora
 
@@ -492,15 +481,12 @@ Sonora's external discovery and lyrics integrations are optional and documented 
 
 <div align="center">
 
-<img src="assets/screenshots/aether-sonora-studio.gif" alt="aether-sonora-studio" width="100%">
+<img src="assets/screenshots/aether-sonora-studio.gif" alt="Aether Sonora music studio interface" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Sonora brings local music, playback controls and media discovery into a dedicated desktop studio.</sub></p>
 
-<img src="assets/screenshots/aether-sonora-studio.gif" alt="aether-sonora-studio" width="100%">
-
-</div>
 
 ## Aether Omen
 
@@ -542,15 +528,12 @@ Omen's fan controls, some sensors and firmware-specific functions depend on the 
 
 <div align="center">
 
-<img src="assets/screenshots/aether-omen.gif" alt="aether-omen" width="100%">
+<img src="assets/screenshots/aether-omen.gif" alt="Aether Omen hardware monitoring and diagnostics interface" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Omen presents hardware telemetry, diagnostics and workload information for its supported target laptop.</sub></p>
 
-<img src="assets/screenshots/aether-omen.gif" alt="aether-omen" width="100%">
-
-</div>
 
 ## Aether Capture
 
@@ -590,21 +573,12 @@ Aether Capture works within Wayland's security model. It does not promise unrest
 
 <div align="center">
 
-<img src="assets/screenshots/aether-capture-library.gif" alt="aether-capture-library" width="100%">
+<img src="assets/screenshots/aether-capture-library.gif" alt="Aether Capture local capture library and workflow" width="100%">
 
 </div>
 
-<div align="center">
+<p align="center"><sub>Capture keeps screenshots and recordings organised in a local library alongside its editing workflow.</sub></p>
 
-<img src="assets/screenshots/aether-capture-library.gif" alt="aether-capture-library" width="100%">
-
-</div>
-
-<div align="center">
-
-<img src="assets/screenshots/aether-capture-library.gif" alt="aether-capture-library" width="100%">
-
-</div>
 
 ---
 
@@ -648,11 +622,6 @@ Beyond the individual applications, Aether's configuration and shared components
 - Island-style transient system feedback.
 - Systemd user services and socket activation for selected backends.
 
-<div align="center">
-
-<img src="assets/screenshots/aether-themes.gif" alt="aether-themes" width="100%">
-
-</div>
 
 ---
 
@@ -1035,12 +1004,5 @@ Third-party components remain governed by their own licences. See the licence fi
 Built in the open. Designed to be explored. Made to be shaped.
 
 [GitHub](https://github.com/yggdrAI/Aether) · [Issues](https://github.com/yggdrAI/Aether/issues) · [Discussions](https://github.com/yggdrAI/Aether/discussions)
-
-</div>
-
-<div align="center">
-
-<img src="assets/screenshots/aether-desktop.png" alt="aether-desktop" width="48%">
-<img src="assets/screenshots/aether-dock.gif" alt="aether-dock" width="48%">
 
 </div>
