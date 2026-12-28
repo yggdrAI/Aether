@@ -25,10 +25,10 @@
      Recommended: 16:9 or 16:10, clean desktop, visible bar/dock/wallpaper. -->
 
 <div align="center">
-
-![Aether Desktop](assets/screenshots/desktop.png)
-
+  <sub>DESKTOP OVERVIEW — SCREENSHOT PLACEHOLDER</sub>
 </div>
+
+---
 
 ## Contents
 
