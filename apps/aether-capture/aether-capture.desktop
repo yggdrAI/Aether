@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Name=Aether Capture
+GenericName=Screenshots and screen recording
+Comment=Capture, record, edit and find pictures of your screen
+Exec=aether-capture open
+Icon=aether-capture
+Categories=Utility;Graphics;AudioVideo;Recorder;
+Keywords=screenshot;screen;record;recording;aether-capture;gif;annotate;video;
+StartupWMClass=aether-capture
+Actions=area;screen;record;library;
+
+[Desktop Action area]
+Name=Capture an area
+Exec=aether-capture shot region
+
+[Desktop Action screen]
+Name=Capture the screen
+Exec=aether-capture shot full
+
+[Desktop Action record]
+Name=Start or stop recording
+Exec=aether-capture toggle
+
+[Desktop Action library]
+Name=Library
+Exec=aether-capture open library

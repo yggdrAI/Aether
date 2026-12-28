@@ -1,0 +1,20 @@
+[Unit]
+Description=Lock screen (Quickshell, with hyprlock behind it)
+PartOf=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+# Only a correct password ends it
+RefuseManualStop=yes
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/bin/aether-lock _run
+# Started again while the screen is still locked, it goes straight to hyprlock
+Restart=on-failure
+RestartSec=200ms
+# A crash must not write memory, and with it a typed password, to disk
+LimitCORE=0
+Environment=QS_DISABLE_CRASH_HANDLER=1
+Environment=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+Environment=LIBVA_DRIVER_NAME=radeonsi QT_FFMPEG_DECODING_HW_DEVICE_TYPES=vaapi QT_FFMPEG_ENCODING_HW_DEVICE_TYPES=none
+Environment=CUDA_VISIBLE_DEVICES=-1 VDPAU_DRIVER=none
+Slice=session-graphical.slice

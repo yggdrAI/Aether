@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpapers
+GenericName=Wallpaper engine
+Comment=Still, video and live wallpapers, slideshows and schedules
+Exec=@HOME@/.local/bin/aether-wall open
+Icon=aether-wall
+Categories=Settings;Utility;
+Keywords=wallpaper;wallpapers;engine;background;live;video;slideshow;desktop;
+StartupWMClass=aether-wall
+Actions=next;random;
+X-Aether-Shell=true
+
+[Desktop Action next]
+Name=Next wallpaper
+Exec=@HOME@/.local/bin/aether-wall next
+
+[Desktop Action random]
+Name=Random wallpaper
+Exec=@HOME@/.local/bin/aether-wall random

@@ -1,0 +1,13 @@
+{
+  "name": "GitHub search",
+  "version": "1.0",
+  "icon": "code",
+  "description": "Finds public repositories on github.com. An access token is optional and only raises the limit.",
+  "permissions": { "network": true, "files": [], "secrets": ["token"] },
+  "exec": { "run": ["python3", "-I", "main.py"], "needs": ["python3"], "timeout": 12 },
+  "commands": [
+    { "name": "gh", "title": "Search GitHub", "description": "gh hyprland plugins",
+      "input": { "type": "object", "properties": { "words": { "type": "string", "description": "what to look for" } }, "required": ["words"] },
+      "output": { "type": "list" } }
+  ]
+}

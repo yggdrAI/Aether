@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-keys"
+version = "1.0.0"
+description = "Aether Keys: shortcut manager backend for Hyprland"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+# Started as "python3 -m aether-keys" or by its launcher, so there are no console scripts.
+[tool.setuptools]
+packages = ["aether-keys"]

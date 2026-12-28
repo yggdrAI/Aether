@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=Aether Sonora
+GenericName=Music studio
+Comment=Your music files, Spotify control, lyrics, visualizer and sound
+Exec=aether-sonora open
+Icon=aether-sonora
+Categories=AudioVideo;Audio;Player;Music;
+Keywords=music;player;spotify;equalizer;visualizer;lyrics;audio;sound;library;
+StartupWMClass=aether-sonora
+Actions=mini;library;sound;
+
+[Desktop Action mini]
+Name=Mini player
+Exec=aether-sonora mini
+
+[Desktop Action library]
+Name=Library
+Exec=aether-sonora open library
+
+[Desktop Action sound]
+Name=Sound and equalizer
+Exec=aether-sonora open sound

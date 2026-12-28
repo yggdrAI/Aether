@@ -1,4 +1,4 @@
-@import url("mono.css");
+@import url("aether.css");
 
 /* Window buttons: main windows keep the room, Hyprland's own are drawn there. See gtk-4.0/gtk.css. */
 headerbar button.titlebutton { min-width: 34px; min-height: 24px; margin: 0; padding: 0; border: none; border-radius: 8px; background: none; box-shadow: none; }

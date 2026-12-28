@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Open the control centre
+Exec=@HOME@/.local/bin/aether-shell do center
+Icon=aether-settings
+Categories=Settings;
+Keywords=wifi;bluetooth;sound;brightness;control;

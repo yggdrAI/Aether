@@ -1,0 +1,12 @@
+[package]
+name = "aether-nexus"
+version = "1.0.0"
+edition = "2021"
+description = "Aether Nexus: search, commands, workflows, plugins and AI chat for a Hyprland desktop"
+
+# No dependencies on purpose: it rebuilds without a network, and there is less code to trust with API keys.
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,13 @@
+[package]
+name = "aether-omen"
+version = "2.1.0"
+edition = "2021"
+description = "Aether Omen: hardware monitor and power profile manager for an HP Omen laptop"
+
+# No dependencies on purpose: it reads /sys and /proc itself and rebuilds without a network.
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

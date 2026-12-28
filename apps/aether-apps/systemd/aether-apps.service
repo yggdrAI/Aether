@@ -1,0 +1,13 @@
+[Unit]
+Description=Application manager backend
+Requires=aether-apps.socket
+
+[Service]
+# Runs only while in use: it stops 90 seconds after the last window or operation.
+WorkingDirectory=%h/.local/share/aether-apps
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=0
+ExecStart=/usr/bin/python3 -m aetherapps
+# An operation that is running must not be cut short when the service is asked to stop
+KillMode=mixed
+TimeoutStopSec=30min
+Slice=app.slice

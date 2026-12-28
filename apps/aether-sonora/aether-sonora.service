@@ -1,0 +1,15 @@
+[Unit]
+Description=Aether Sonora music service
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service
+
+[Service]
+ExecStart=%h/.local/lib/aether-sonora/aether-sonora-cli service
+Restart=on-failure
+RestartSec=3
+MemoryMax=600M
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=graphical-session.target

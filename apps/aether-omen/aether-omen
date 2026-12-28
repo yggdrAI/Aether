@@ -1,0 +1,16 @@
+#!/bin/sh
+# Aether Omen: opens the window; everything else goes to the service's own program.
+B="$HOME/.local/lib/aether-omen/aether-omen"
+window() { timeout 3 qs -c aether-omen ipc call aether-omen "$@" >/dev/null 2>&1; }
+case "${1:-open}" in
+  open) if window open "${2:-}"; then hyprctl dispatch 'hl.dsp.focus({ window = "class:aether-omen" })' >/dev/null; exit; fi
+        # Drawn by the Radeon, so that the window itself never wakes the RTX
+        export OMEN_PAGE="${2:-}" MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json QT_LOGGING_RULES="quickshell.io.socket.warning=false"
+        exec qs -c aether-omen --no-color ;;
+  _overlay) export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" QT_LOGGING_RULES="quickshell.io.socket.warning=false"
+        exec qs -p "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/aether-omen/overlay.qml" --no-color ;;
+  toggle) window close || exec "$0" open ;;
+  log)    journalctl --user -u aether-omen --no-pager -n 50 ;;
+  help)   echo "aether-omen [open PAGE] | toggle | log | play PROGRAM | overlay"; exec "$B" help ;;
+  *)      exec "$B" "$@" ;;
+esac

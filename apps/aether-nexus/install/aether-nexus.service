@@ -1,0 +1,15 @@
+[Unit]
+Description=Aether Nexus search and assistant service
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/lib/aether-nexus/aether-nexus daemon
+Restart=on-failure
+RestartSec=2
+# Commands you run belong to this service: one that uses too much memory must not end it
+OOMPolicy=continue
+Environment=MALLOC_ARENA_MAX=2
+
+[Install]
+WantedBy=graphical-session.target

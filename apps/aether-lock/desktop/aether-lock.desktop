@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lock Screen Settings
+Comment=Wallpaper, clock, layout and notifications of the lock screen
+Exec=@HOME@/.local/bin/aether-wall open lock
+Icon=aether-settings
+Categories=Settings;
+Keywords=lock;password;clock;login;

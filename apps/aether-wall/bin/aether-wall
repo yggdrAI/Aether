@@ -1,0 +1,321 @@
+#!/usr/bin/python3 -I
+"""Aether wallpapers: command line and library indexer.
+
+The engine itself is Quickshell (~/.config/quickshell/aether-wall). This script sends
+it commands, and does the slow file work for it: thumbnails, colours, lighter copies.
+"""
+import concurrent.futures as cf, fcntl, hashlib, json, os, re, shutil, subprocess as sp, sys, tempfile
+from pathlib import Path
+
+HOME = Path.home()
+ROOT = HOME / "Pictures/Wallpapers"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "aether-wall"
+CONFIG = HOME / ".config/aether-wall/config.json"
+INDEX, PROXIES = CACHE / "library.json", CACHE / "proxies.json"
+STILL = {".jpg", ".jpeg", ".png", ".webp"}
+VIDEO = {".mp4", ".webm", ".mkv", ".mov", ".m4v", ".gif"}
+SHADER = {".frag"}
+UNIT = "aether-wall.service"
+VERSION = 4  # raise to rebuild every entry
+
+USAGE = """usage: aether-wall <command>
+  open [section]          open the manager (all, live, video, slideshows, collections,
+                          favourites, workspaces, monitors, schedules, recent, settings)
+  next | prev | random    change the wallpaper on the current workspace
+  live | slideshow        turn live wallpapers / slideshows on or off
+  pause | mute            pause live wallpapers now / silence video sound
+  set FILE [WORKSPACE]    use a file (on one workspace, or the current one)
+  import FILE... [--to CATEGORY]
+  collections export|import FILE
+  scan                    look for new files
+  status | check          what is showing / health check
+  restart | stop | start | log"""
+
+
+def run(cmd, **kw):
+    return sp.run(cmd, stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.PIPE, **kw)
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def read(path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def frac(s):
+    try:
+        a, _, b = (s or "0").partition("/")
+        return float(a) / float(b or 1)
+    except (ValueError, ZeroDivisionError):
+        return 0.0
+
+
+# ---------------------------------------------------------------- library
+
+def colours(thumb):
+    """Main colours of an image, and the one best suited as an accent."""
+    raw = run(["ffmpeg", "-v", "error", "-i", str(thumb), "-vf", "scale=40:40", "-frames:v", "1",
+               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]).stdout
+    bins = {}
+    for i in range(0, len(raw) - 2, 3):
+        p = raw[i:i + 3]
+        b = bins.setdefault((p[0] >> 5, p[1] >> 5, p[2] >> 5), [0, 0, 0, 0])
+        for k in range(3):
+            b[k] += p[k]
+        b[3] += 1
+    found = sorted(((b[3], [b[k] / b[3] for k in range(3)]) for b in bins.values()), key=lambda x: -x[0])
+    palette = []
+    for n, c in found:
+        if all(sum((x - y) ** 2 for x, y in zip(c, q)) > 1500 for q in palette):
+            palette.append(c)
+        if len(palette) == 5:
+            break
+    best = max(found, key=lambda f: f[0] ** 0.5 * (max(f[1]) - min(f[1])), default=None)
+    hexes = ["#%02x%02x%02x" % tuple(round(v) for v in c) for c in palette]
+    # Greyscale pictures have no accent
+    accent = "#%02x%02x%02x" % tuple(round(v) for v in best[1]) if best and max(best[1]) - min(best[1]) > 28 else ""
+    return hexes, accent
+
+
+def title(stem):
+    s = re.sub(r"[_-]+", " ", stem).strip() or stem
+    return s[0].upper() + s[1:]
+
+
+def index_one(path, st, category):
+    ext = path.suffix.lower()
+    key = hashlib.md5(f"{path}|{st.st_mtime_ns}|{st.st_size}".encode()).hexdigest()
+    it = dict(v=VERSION, path=str(path), name=title(path.stem), category=category,
+              fmt=ext[1:].upper().replace("JPEG", "JPG"), size=st.st_size, mtime=int(st.st_mtime), ns=st.st_mtime_ns,
+              w=0, h=0, colours=[], accent="", thumb="")
+    thumb = CACHE / "thumbs" / f"{key}.jpg"
+    thumb.parent.mkdir(parents=True, exist_ok=True)
+    if ext in SHADER:
+        out = CACHE / "shaders" / f"{key}.qsb"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if not out.exists():
+            r = run(["/usr/lib/qt6/bin/qsb", "--qt6", "-o", str(out), str(path)])
+            if r.returncode:
+                return dict(it, kind="broken", error=(r.stdout + r.stderr).decode(errors="replace")[:400])
+        return dict(it, kind="shader", qsb=str(out), fmt="Shader")
+    if ext in STILL:
+        if not thumb.exists() and run(["vipsthumbnail", str(path), "-s", "640x640", "-o", f"{thumb}[Q=84,strip]"]).returncode:
+            return dict(it, kind="broken", error="This picture could not be read")
+        dims = [int(run(["vipsheader", "-f", f, str(path)]).stdout or 0) for f in ("width", "height")]
+        turn = run(["vipsheader", "-f", "orientation", str(path)]).stdout.strip()
+        if turn in (b"5", b"6", b"7", b"8"):
+            dims.reverse()
+        it.update(kind="image", w=dims[0], h=dims[1])
+    else:
+        info = json.loads(run(["ffprobe", "-v", "error", "-of", "json", "-show_streams", "-show_format", str(path)]).stdout or b"{}")
+        v = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
+        if not v:
+            return dict(it, kind="broken", error="No video in this file")
+        poster = CACHE / "posters" / f"{key}.jpg"
+        poster.parent.mkdir(parents=True, exist_ok=True)
+        dur = float(info.get("format", {}).get("duration") or v.get("duration") or 0)
+        if not poster.exists():
+            run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-frames:v", "1", "-q:v", "2", str(poster)])
+        if not thumb.exists():
+            for at in (dur * 0.25, 0):  # a frame from inside the video says more than the first
+                run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(path), "-frames:v", "1",
+                     "-vf", "scale=640:-2", "-q:v", "3", str(thumb)])
+                if thumb.exists():
+                    break
+        if not thumb.exists() or not poster.exists():
+            return dict(it, kind="broken", error="This video could not be read")
+        w, h = v.get("width", 0), v.get("height", 0)
+        turned = any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in v.get("side_data_list", []))
+        fps = frac(v.get("avg_frame_rate")) or frac(v.get("r_frame_rate"))
+        codec, pix = v.get("codec_name", ""), v.get("pix_fmt", "")
+        # What the Radeon can decode by itself; anything else gets a converted copy
+        hard = codec in ("h264", "hevc", "vp9", "av1") and pix.startswith(("yuv420p", "yuvj420p")) and not (codec == "h264" and "10" in pix)
+        it.update(kind="video", w=h if turned else w, h=w if turned else h, dur=round(dur, 2), fps=round(fps, 2), codec=codec,
+                  hard=hard, poster=str(poster), sound=any(s.get("codec_type") == "audio" for s in info["streams"]))
+    it["thumb"] = str(thumb)
+    it["colours"], it["accent"] = colours(thumb)
+    return it
+
+
+def scan():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    lock = open(CACHE / ".scan.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    old = {i["path"]: i for i in read(INDEX, {}).get("items", [])}
+    roots = [ROOT] + [Path(p).expanduser() for p in read(CONFIG, {}).get("folders", [])]
+    jobs, seen = [], {}
+    for root in roots:
+        for d, dirs, files in os.walk(root):
+            dirs[:] = sorted(x for x in dirs if not x.startswith("."))
+            for f in sorted(files):
+                p = Path(d) / f
+                if f.startswith(".") or p.suffix.lower() not in STILL | VIDEO | SHADER or str(p) in seen:
+                    continue
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                rel = p.relative_to(root).parts
+                category = rel[0] if len(rel) > 1 else root.name if root != ROOT else "Unsorted"
+                o = old.get(str(p))
+                fresh = o and o.get("v") == VERSION and o.get("ns") == st.st_mtime_ns and o.get("size") == st.st_size
+                if fresh and all(not o.get(k) or os.path.exists(o[k]) for k in ("thumb", "poster", "qsb")):
+                    seen[str(p)] = dict(o, category=category)
+                else:
+                    seen[str(p)] = None
+                    jobs.append((p, st, category))
+
+    def safe(job):
+        try:
+            return index_one(*job)
+        except Exception as e:  # one bad file must not stop the scan
+            return dict(v=VERSION, path=str(job[0]), name=job[0].stem, category=job[2], kind="broken", error=str(e),
+                        ns=job[1].st_mtime_ns, size=job[1].st_size, fmt=job[0].suffix[1:].upper())
+    with cf.ThreadPoolExecutor(4) as pool:
+        for it in pool.map(safe, jobs):
+            seen[it["path"]] = it
+    items = [i for i in seen.values() if i]
+    if jobs or len(items) != len(old) or any(old.get(i["path"]) != i for i in items) or not INDEX.exists():
+        write(INDEX, {"items": items})
+    # Drop cached files nothing refers to any more
+    keep = {i.get(k) for i in items for k in ("thumb", "poster", "qsb")}
+    for sub in ("thumbs", "posters", "shaders"):
+        for f in (CACHE / sub).glob("*"):
+            if str(f) not in keep:
+                f.unlink(missing_ok=True)
+    known = read(PROXIES, {})
+    live = {k: v for k, v in known.items() if v["src"] in seen and os.path.exists(v["file"])}
+    if live != known:
+        write(PROXIES, live)
+    names = {v["file"] for v in live.values()}
+    for f in (CACHE / "proxies").glob("*.mp4"):
+        if str(f) not in names and not f.name.startswith("part-"):
+            f.unlink(missing_ok=True)
+    print(f"{len(items)} wallpapers, {len(jobs)} new or changed")
+
+
+def proxy(path, key, height, fps, smooth):
+    """A lighter copy for playback: smaller, fewer frames, or with its ends blended."""
+    height, fps, smooth = int(height), float(fps), smooth == "1"
+    out = CACHE / "proxies" / f"{key}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    part = out.with_name("part-" + out.name)
+    item = next((i for i in read(INDEX, {}).get("items", []) if i["path"] == path), None)
+    if not item:
+        sys.exit("unknown wallpaper")
+    chain = []
+    if fps and item["fps"] > fps + 1:
+        chain.append(f"fps={fps:g}")
+    chain.append(f"scale=-2:{height}:flags=lanczos" if height and item["h"] > height else "scale=trunc(iw/2)*2:trunc(ih/2)*2")
+    vf = ",".join(chain) + ",format=yuv420p,setsar=1"
+    fade = min(1.0, item["dur"] / 4)
+    if smooth and item["dur"] > 1:
+        # Start after the opening second and blend that second into the end, so end meets start
+        rate = f"{min(fps or 60, item['fps'] or 30, 60):g}"
+        graph = (f"[0:v]{vf},fps={rate},split[a][b];[a]trim=start={fade:.3f},setpts=PTS-STARTPTS,fps={rate}[x];"
+                 f"[b]trim=end={fade:.3f},setpts=PTS-STARTPTS,fps={rate}[y];"
+                 f"[x][y]xfade=transition=fade:duration={fade:.3f}:offset={item['dur'] - 2 * fade:.3f}[m]")
+    else:
+        graph = f"[0:v]{vf}[m]"
+    sound = [] if smooth else ["-map", "0:a?", "-c:a", "aac", "-b:a", "160k"]
+    base = ["nice", "-n", "15", "ffmpeg", "-v", "error", "-y"]
+    end = ["-movflags", "+faststart", str(part)]
+    tries = [
+        base + ["-vaapi_device", "/dev/dri/renderD128", "-i", path, "-filter_complex", graph + ";[m]format=nv12,hwupload[o]", "-map", "[o]",
+                *sound, "-c:v", "h264_vaapi", "-qp", "21", *end],
+        base + ["-i", path, "-filter_complex", graph, "-map", "[m]", *sound, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-threads", "4", *end]]
+    env = dict(os.environ, LIBVA_DRIVER_NAME="radeonsi")
+    for cmd in tries:
+        r = run(cmd, env=env)
+        if r.returncode == 0 and part.exists() and part.stat().st_size > 1000:
+            os.replace(part, out)
+            known = read(PROXIES, {})
+            known[key] = {"file": str(out), "src": path}
+            write(PROXIES, known)
+            return
+    part.unlink(missing_ok=True)
+    sys.exit("conversion failed: " + r.stderr.decode(errors="replace")[-300:])
+
+
+def add(args):
+    to = "Personal"
+    if "--to" in args:
+        i = args.index("--to")
+        to = re.sub(r"[/\0]", "-", args[i + 1]).lstrip(".") or to
+        del args[i:i + 2]
+    n, bad = 0, 0
+    for a in args:
+        for src in ([Path(a)] if not Path(a).is_dir() else sorted(Path(a).rglob("*"))):
+            ext = src.suffix.lower()
+            if not src.is_file() or ext not in STILL | VIDEO | SHADER:
+                bad += not src.is_dir()
+                continue
+            if ROOT in src.resolve().parents:
+                continue
+            dest = ROOT / (to if ext in STILL or to != "Personal" else "Live" if ext in SHADER else "Videos")
+            dest.mkdir(parents=True, exist_ok=True)
+            target, k = dest / src.name, 1
+            while target.exists():
+                if target.stat().st_size == src.stat().st_size and target.read_bytes() == src.read_bytes():
+                    break
+                target, k = dest / f"{src.stem} {k + 1}{src.suffix}", k + 1
+            else:
+                shutil.copy2(src, target)
+                n += 1
+    print(f"Imported {n}" + (f", skipped {bad} unsupported" if bad else ""))
+    scan()
+
+
+# ---------------------------------------------------------------- commands
+
+def ipc(*args):
+    r = sp.run(["qs", "ipc", "-c", "aether-wall", "call", "wall", *args], stdin=sp.DEVNULL, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit("The wallpaper engine is not running. Start it with: aether-wall start")
+    if r.stdout.strip():
+        print(r.stdout.strip())
+
+
+def check():
+    active = run(["systemctl", "--user", "is-active", UNIT]).stdout.decode().strip()
+    print("Engine:      ", active)
+    pid = run(["systemctl", "--user", "show", "-p", "MainPID", "--value", UNIT]).stdout.decode().strip()
+    if pid not in ("", "0"):
+        m = re.search(r"^Pss:\s+(\d+)", Path(f"/proc/{pid}/smaps_rollup").read_text(), re.M)
+        print("Memory:       %d MB" % (int(m[1]) / 1024))
+    layers = json.loads(run(["hyprctl", "layers", "-j"]).stdout or b"{}")
+    bg = [(m, l["namespace"]) for m, d in layers.items() for l in d["levels"].get("0", [])]
+    print("Backgrounds: ", ", ".join(f"{m}: {n}" for m, n in bg) or "none")
+    items = read(INDEX, {}).get("items", [])
+    print("Library:     ", len(items), "wallpapers")
+    for i in items:
+        if i.get("kind") == "broken":
+            print("  unreadable:", i["path"], "-", i.get("error", "").strip()[:160])
+    print("Cache:        %d MB" % (sum(f.stat().st_size for f in CACHE.rglob("*") if f.is_file()) / 1e6))
+
+
+def main():
+    cmd, *a = sys.argv[1:] or ["open"]
+    if cmd == "scan": scan()
+    elif cmd == "_proxy": proxy(*a)
+    elif cmd == "import" and a: add(a)
+    elif cmd == "check": check()
+    elif cmd == "collections" and len(a) == 2 and a[0] in ("export", "import"): ipc(a[0] + "Collections", str(Path(a[1]).expanduser().absolute()))
+    elif cmd in ("start", "stop", "restart"): sys.exit(sp.call(["systemctl", "--user", cmd, UNIT]))
+    elif cmd == "log": sys.exit(sp.call(["journalctl", "--user", "-u", UNIT, "-b", "--no-pager", "-n", "60"]))
+    elif cmd == "open": ipc("open", a[0] if a else "")
+    elif cmd == "set" and a: ipc("set", str(Path(a[0]).expanduser().resolve()), a[1] if len(a) > 1 else "")
+    elif cmd in ("next", "prev", "random", "live", "slideshow", "pause", "mute", "status"): ipc(cmd)
+    else: sys.exit(USAGE)
+
+
+main()

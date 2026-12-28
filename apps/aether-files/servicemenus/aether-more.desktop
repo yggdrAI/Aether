@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=path;relative;link;compare;run;
+X-KDE-Submenu=More
+
+[Desktop Action path]
+Name=Copy Path
+Icon=edit-copy-path
+Exec=@HOME@/.local/bin/aether-files path %F
+
+[Desktop Action relative]
+Name=Copy Relative Path
+Icon=conversion-path
+Exec=@HOME@/.local/bin/aether-files relative %F
+
+[Desktop Action link]
+Name=Create Link Here
+Icon=edit-link
+Exec=@HOME@/.local/bin/aether-files link %F
+
+[Desktop Action compare]
+Name=Compare
+Icon=vcs-diff
+Exec=@HOME@/.local/bin/aether-files compare %F
+
+[Desktop Action run]
+Name=Run a Command on This…
+Icon=utilities-terminal
+Exec=@HOME@/.local/bin/aether-files run %F

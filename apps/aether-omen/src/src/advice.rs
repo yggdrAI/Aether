@@ -1,0 +1,35 @@
+//! What could be saved right now, each with the reading behind it. Nothing here changes anything: a suggestion carries the same
+//! checked request that a button would send, and the person presses it. No reading, no suggestion.
+use crate::json::J;
+use crate::{hw, obj};
+
+/// Measured on this laptop, see README ("What the settings save"). Shown as such, never added up into a promise.
+pub const MEASURED: [(&str, &str); 0] = [];
+fn gain(k: &str) -> String { MEASURED.iter().find(|m| m.0 == k).map_or(String::new(), |m| m.1.into()) }
+
+#[allow(clippy::too_many_arguments)]
+fn tip(id: &str, area: &str, title: String, saw: String, gain: String, risk: &str, act: J, yes: &str) -> J { obj! { "id" => id, "area" => area, "title" => title, "saw" => saw, "gain" => gain, "risk" => risk, "act" => act, "yes" => yes } }
+pub fn list(live: &J, conf: &J, apps: &J, panel: Option<bool>, rtx_awake: f64, boot: Option<(f64, f64)>) -> Vec<J> {
+    let mut o = vec![]; let n = |a: &str, b: &str| live.get(a).get(b).num(); let bat = live.get("bat"); let out = bat.get("plugged").bool() == Some(false); let on = |k: &str| conf.get(k).bool() == Some(true); let cur = live.get("profile").get("id").str().unwrap_or(""); let saving = ["saver", "extreme"].contains(&cur); let go = |id: &str| obj! { "do" => "profile", "id" => id }; let set = |k: &str, v: J| obj! { "do" => "set", "key" => k, "value" => v };
+    if out && !saving { o.push(tip("saver", "Battery", "Use Battery Saver now".into(), format!("On battery with the {} profile, drawing {:.1} W", if cur.is_empty() { "current" } else { cur }, -n("bat", "watts").unwrap_or(0.0)), gain("saver"), "Slower under heavy load. Goes back when you choose another profile.", go("saver"), "Switch")) }
+    if !on("unplug") { o.push(tip("unplug", "Battery", "Switch to Battery Saver when unplugged".into(), "The rule is off, so unplugging changes nothing".into(), String::new(), "None. Your own choice always wins.", set("unplug", true.into()), "Switch on")) }
+    if !on("low") { o.push(tip("low", "Battery", "Save as much as possible when nearly empty".into(), "The rule for a low battery is off".into(), String::new(), "Dimmer screen, no animations until the charger is back.", set("low", true.into()), "Switch on")) }
+    if panel == Some(false) && live.get("caps").get("backlight").bool() == Some(true) { o.push(tip("panel", "Screen", "Let the Radeon save power in the panel".into(), "The power service offers it for this screen and it is off".into(), gain("panel"), "On battery the picture has a little less contrast. One press undoes it.", obj! { "do" => "panel", "on" => true }, "Switch on")) }
+    let cpus = std::thread::available_parallelism().map_or(1.0, |n| n.get() as f64); let hz = live.get("slow").get("hz").num().unwrap_or(0.0); if out && saving && hz > 61.0 { o.push(tip("hz", "Screen", format!("The screen runs at {hz:.0} Hz"), "This profile should have set it to 60 Hz".into(), gain("hz"), "None", go(cur), "Set again")) }
+    for a in apps.arr() { let g = |k: &str| a.get(k).num().unwrap_or(0.0); let name = a.get("name").str().unwrap_or(""); let seen = a.get("state").str() == Some("window"); if seen || a.get("sound").bool() == Some(true) || a.get("barred").bool() == Some(true) || a.get("terminal").bool() == Some(true) { continue }
+        // Percent of one core: that is what keeps a chip awake, whatever share of sixteen threads it is
+        let core = g("cpu") * cpus; let mem = g("mem"); if core < 3.0 && !(mem > 1.5e9 && g("windows") == 0.0) { continue } let (pid, start) = (a.get("pid").clone(), a.get("start").clone());
+        o.push(tip(&format!("app:{}", a.get("class").str().unwrap_or("")), "Programs", if core >= 3.0 { format!("{name} works although you do not see it") } else { format!("{name} holds memory without a window") }, format!("{}, using {core:.0} % of a core and {:.0} MB", match a.get("state").str() { Some("minimised") => "Put away, silent", Some("tray") => "Only its tray icon is left", _ => "No window" }, mem / 1e6), format!("{:.0} MB of memory", mem / 1e6), "It is closed the normal way and can ask about unsaved work.", obj! { "do" => "appquit", "pid" => pid, "start" => start }, "Quit it")) }
+    let users: Vec<&str> = live.get("slow").get("nvUsers").arr().iter().filter_map(|x| x.str()).collect(); if rtx_awake > 300.0 && n("nv", "util").unwrap_or(0.0) < 3.0 { o.push(tip("rtx", "Graphics", "The RTX is awake without work".into(), format!("For {:.0} minutes{}", rtx_awake / 60.0, if users.is_empty() { ", held by a system program".into() } else { format!(", held by {}", users.join(", ")) }), n("nv", "watts").map_or(String::new(), |w| format!("{w:.0} W, its own reading")), "It sleeps by itself once the program is closed.", J::Null, "")) }
+    if let (Some(p), Some(m)) = (n("mem", "some"), n("mem", "util")) { if p > 10.0 && m > 85.0 { o.push(tip("mem", "Memory", "Memory is short".into(), format!("{m:.0} % in use, and programs waited for it {p:.0} % of the time"), String::new(), "Closing the largest program helps. Nothing is closed for you.", J::Null, "")) } }
+    if let Some((fw, ld)) = boot { if ld > 2.5 { o.push(tip("boot", "Start", "The boot menu waits".into(), format!("{ld:.1} s in the boot loader and {fw:.1} s in the firmware, against 6 s for Linux itself"), format!("About {:.0} s at each start", ld - 0.5), "The menu is where you choose Windows or a snapshot, so this is left to you: `timeout` in /boot/limine.conf.", J::Null, "")) } }
+    o
+}
+/// Firmware and boot loader, in seconds, from what systemd noted
+pub fn boot() -> Option<(f64, f64)> { let t = hw::run("systemctl", &["show", "-p", "FirmwareTimestampMonotonic,LoaderTimestampMonotonic", "--value"])?; let v: Vec<f64> = t.lines().filter_map(|l| l.trim().parse().ok()).collect(); if v.len() == 2 && v[0] > 0.0 { Some(((v[0] - v[1]) / 1e6, v[1] / 1e6)) } else { None } }
+#[cfg(test)]
+mod tests { use super::*;
+    fn ids(l: &[J]) -> Vec<String> { l.iter().map(|x| x.get("id").str().unwrap().to_string()).collect() }
+    #[test] fn only_with_a_reason() { let live = J::parse(r#"{"bat":{"plugged":true,"watts":0},"profile":{"id":"balanced"},"slow":{"hz":165,"nvUsers":[]}}"#).unwrap(); let conf = J::parse(r#"{"unplug":true,"low":true}"#).unwrap(); assert!(list(&live, &conf, &J::Null, Some(true), 0.0, None).is_empty()); assert!(list(&live, &conf, &J::Null, None, 0.0, Some((7.0, 0.4))).is_empty()); }
+    #[test] fn on_battery() { let live = J::parse(r#"{"bat":{"plugged":false,"watts":-14},"caps":{"backlight":true},"profile":{"id":"balanced"},"slow":{"hz":165,"nvUsers":["Discord"]},"nv":{"util":0,"watts":4}}"#).unwrap(); let apps = J::parse(r#"[{"class":"Spotify","name":"Spotify","state":"minimised","cpu":1.0,"mem":9e8,"pid":5,"start":7,"windows":1},{"class":"x","name":"X","state":"window","cpu":50},{"class":"y","name":"Y","state":"tray","cpu":9,"sound":true}]"#).unwrap(); let l = list(&live, &J::Null, &apps, Some(false), 900.0, None); let i = ids(&l); assert!(["saver", "unplug", "low", "panel", "app:Spotify", "rtx"].iter().all(|k| i.iter().any(|x| x == k)), "{i:?}"); assert!(!i.iter().any(|x| x == "app:x" || x == "app:y")); }
+}

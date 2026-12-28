@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""The program behind `aether-sonora`: the service, and a small remote control for it."""
+import json, os, socket, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+USE = "aether-sonora [open | mini | toggle | play | pause | playpause | next | previous | volume 0-100 | seek SECONDS | status | rescan | log]"
+def ask(do, args=None, want="reply"):
+    s = socket.socket(socket.AF_UNIX); s.settimeout(20); s.connect(os.path.join(os.environ.get("AETHER_SONORA_RUNTIME") or os.environ["XDG_RUNTIME_DIR"], "aether-sonora.sock")); s.sendall(json.dumps({"id": 1, "do": do, "args": args or {}}).encode() + b"\n")
+    for line in s.makefile():
+        m = json.loads(line)
+        if m["type"] == want: return m
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["service"]:
+        from aether_sonora.service import main as run
+        return run()
+    if a[:1] == ["ask"]: print(json.dumps(ask(a[1], json.loads(a[2]) if len(a) > 2 else {}), ensure_ascii=False)); return
+    if a[:1] == ["status"]:
+        s = ask("viz", {"on": False}, "state"); p = s[s["active"]]; t = p["track"]
+        print(f"{'Playing' if p['playing'] else 'Paused'} ({'Spotify' if s['active'] == 'spotify' else 'your files'}): {t['title']}, {t['artist']}" if t else "Nothing loaded"); return
+    do = {"play": "play", "pause": "pause", "playpause": "toggle", "next": "next", "previous": "previous", "volume": "volume", "seek": "seek"}
+    if a and a[0] in do: v = float(a[1]) if len(a) > 1 else None; r = ask("control", {"what": do[a[0]], "value": v / 100 if a[0] == "volume" else v})
+    elif a == ["rescan"]: r = ask("rescan")
+    else: sys.exit(USE)
+    if not r["ok"]: sys.exit(r["error"])
+try: main()
+except (FileNotFoundError, ConnectionRefusedError): sys.exit("The service is not running: systemctl --user start aether-sonora")
+except (IndexError, ValueError): sys.exit(USE)

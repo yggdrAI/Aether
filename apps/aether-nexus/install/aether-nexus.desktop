@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Aether Nexus
+GenericName=Search and assistant
+Comment=Find anything, run commands and ask an assistant
+Exec=@BIN@ open
+Icon=aether-nexus
+# It is the launcher itself, so it is not listed in it
+NoDisplay=true
+Categories=Utility;
+Keywords=search;launcher;command;assistant;ai;terminal;workflow;plugin;
+Actions=ai;settings;
+
+[Desktop Action ai]
+Name=Ask the assistant
+Exec=@BIN@ ai
+
+[Desktop Action settings]
+Name=Settings
+Exec=@BIN@ settings

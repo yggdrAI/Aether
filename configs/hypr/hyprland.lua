@@ -1,6 +1,6 @@
 -- CachyOS Hyprland Configuration
 
-pcall(require, "config.keystation") -- shortcut manager: notes the shortcuts below
+pcall(require, "config.aether-keys") -- shortcut manager: notes the shortcuts below
 require("config.animations")
 require("config.autostart")
 require("config.colors")
@@ -13,21 +13,21 @@ require("config.misc")
 require("config.monitors")
 require("config.windowrules")
 require("config.workspaces")
-require("config.mono")
-require("config.mono-wall")
-require("config.mono-apps")
-require("config.mono-omen")
-require("config.mono-capture")
-require("config.mono-look")
-require("config.mono-motion") -- how everything moves; settings in Wallpapers > Motion
-require("config.mono-gestures")
-require("config.mono-snap")
-require("config.mono-sonora")
-require("config.mono-float")
-require("config.mono-immersive")
-require("config.mono-tasks")
-require("config.mono-files")
-require("config.mono-display")
-require("config.mono-nexus")
-require("config.mono-keys")
-if Keystation then Keystation.start() end -- shortcut manager: your changes, from ~/.config/keystation
+require("config.aether")
+require("config.aether-wall")
+require("config.aether-apps")
+require("config.aether-omen")
+require("config.aether-capture")
+require("config.aether-look")
+require("config.aether-motion") -- how everything moves; settings in Wallpapers > Motion
+require("config.aether-gestures")
+require("config.aether-snap")
+require("config.aether-sonora")
+require("config.aether-float")
+require("config.aether-immersive")
+require("config.aether-tasks")
+require("config.aether-files")
+require("config.aether-display")
+require("config.aether-nexus")
+require("config.aether-keys")
+if Keystation then Keystation.start() end -- shortcut manager: your changes, from ~/.config/aether-keys

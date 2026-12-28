@@ -1,0 +1,16 @@
+{
+  "name": "Notes",
+  "version": "1.0",
+  "icon": "sticky_note_2",
+  "description": "Quick notes in one Markdown file per day, in ~/Documents/Notes",
+  "permissions": { "network": false, "files": [{ "path": "~/Documents/Notes", "write": true }], "secrets": [] },
+  "exec": { "run": ["python3", "-I", "main.py"], "needs": ["python3"], "timeout": 5 },
+  "commands": [
+    { "name": "note", "title": "Write a note", "description": "note buy oat milk",
+      "input": { "type": "object", "properties": { "text": { "type": "string", "description": "the text of the note" } }, "required": ["text"] },
+      "output": { "type": "text" } },
+    { "name": "notes", "title": "Find notes", "description": "notes [words]", "live": true,
+      "input": { "type": "object", "properties": { "words": { "type": "string", "description": "words to look for" } } },
+      "output": { "type": "list" } }
+  ]
+}

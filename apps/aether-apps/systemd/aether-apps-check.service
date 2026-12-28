@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for application updates and then exit
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/aether-apps
+ExecStart=/usr/bin/python3 -m aetherapps check
+Nice=15
+IOSchedulingClass=idle
+Slice=background.slice

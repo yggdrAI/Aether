@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-apps"
+version = "1.0.0"
+description = "Aether Apps: application manager backend for Arch Linux"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+# Started as "python3 -m aetherapps" or by its launcher, so there are no console scripts.
+[tool.setuptools]
+packages = ["aetherapps"]

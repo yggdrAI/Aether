@@ -1,0 +1,12 @@
+[Unit]
+Description=Aether Capture, started by the first request
+
+[Socket]
+ListenStream=%t/aether-capture.sock
+SocketMode=0600
+# The desktop shell watches this file; it has to be there before the service ever ran
+ExecStartPre=/bin/sh -c 'mkdir -p -m 700 "%t/aether-capture"; [ -s "%t/aether-capture/state.json" ] || echo {} > "%t/aether-capture/state.json"'
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

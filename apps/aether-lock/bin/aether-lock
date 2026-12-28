@@ -1,0 +1,34 @@
+#!/bin/sh
+# Locks the screen. The lock screen is ~/.config/quickshell/aether-lock; if it does not come up, or
+# ends for any reason other than a correct password, hyprlock takes over. Hyprland itself keeps
+# the session locked in between, so there is no moment in which the desktop can be reached.
+#   aether-lock            lock now (does nothing if it is locked already)
+#   aether-lock rescue     from a text console (Ctrl+Alt+F3): swap a stuck lock screen for hyprlock
+rt="${AETHER_RUNTIME:-$XDG_RUNTIME_DIR}"; state="$rt/aether-lock.state"
+locked() { hyprctl -j locked 2>/dev/null | grep -q '"locked": *true'; }
+plain() { # hyprlock, again if it crashes; it ends with 0 only after a correct password
+  echo "using hyprlock"; i=0
+  while :; do hyprlock -q --grace 0 && { locked || return 0; }; i=$((i+1)); [ $i -ge 20 ] && return 1; sleep 0.5; done
+}
+run() {
+  if locked; then plain; exit; fi # what locked it is gone
+  : > "$state"
+  qs -c aether-lock --no-color & pid=$!
+  i=0
+  while [ $i -lt 60 ]; do # up to three seconds
+    grep -q secure "$state" && break
+    kill -0 $pid 2>/dev/null || break
+    sleep 0.05; i=$((i+1))
+  done
+  if ! grep -q secure "$state"; then echo "the lock screen did not come up"; kill -9 $pid 2>/dev/null; plain; exit; fi
+  wait $pid; code=$?
+  if [ $code = 42 ] && ! locked; then exit 0; fi
+  echo "the lock screen ended with $code"; plain
+}
+case "$1" in
+  _run) run ;;
+  rescue) systemctl --user kill --signal=KILL --kill-whom=all aether-lock.service; sleep 1; systemctl --user reset-failed aether-lock.service 2>/dev/null; systemctl --user start aether-lock.service ;;
+  "") pidof hyprlock >/dev/null && exit 0
+      systemctl --user start aether-lock.service || hyprlock ;;
+  *) echo "usage: aether-lock [rescue]"; exit 2 ;;
+esac

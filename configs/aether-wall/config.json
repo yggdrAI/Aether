@@ -1,0 +1,229 @@
+{
+  "live": true,
+  "mute": true,
+  "perWorkspace": true,
+  "perMonitor": true,
+  "assign": {
+    "*:*": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/ink.frag"
+    },
+    "*:1": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/ink.frag"
+    },
+    "*:2": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/ink.frag"
+    },
+    "*:3": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/mist.frag"
+    },
+    "*:4": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/rain-city.frag"
+    },
+    "*:5": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/contours.frag"
+    },
+    "*:6": {
+      "type": "wallpaper",
+      "id": "@HOME@/Pictures/Wallpapers/Live/moire.frag"
+    }
+  },
+  "wallpapers": {},
+  "favourites": [],
+  "excluded": [],
+  "collections": [
+    {
+      "id": "aether",
+      "name": "Monochrome",
+      "fav": true,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/contours.frag",
+        "@HOME@/Pictures/Wallpapers/Live/moire.frag",
+        "@HOME@/Pictures/Wallpapers/Live/mist.frag"
+      ]
+    },
+    {
+      "id": "brutal",
+      "name": "Brutalist Architecture",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/moire.frag"
+      ]
+    },
+    {
+      "id": "minimal",
+      "name": "Minimalist",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/contours.frag"
+      ]
+    },
+    {
+      "id": "abstract",
+      "name": "Abstract",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/ink.frag",
+        "@HOME@/Pictures/Wallpapers/Live/moire.frag"
+      ]
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/mist.frag",
+        "@HOME@/Pictures/Wallpapers/Live/stars.frag"
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cyberpunk",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/rain-city.frag"
+      ]
+    },
+    {
+      "id": "dark",
+      "name": "Dark Aesthetic",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/ink.frag",
+        "@HOME@/Pictures/Wallpapers/Live/stars.frag",
+        "@HOME@/Pictures/Wallpapers/Live/rain-city.frag",
+        "@HOME@/Pictures/Wallpapers/Live/contours.frag"
+      ]
+    },
+    {
+      "id": "exp",
+      "name": "Experimental",
+      "fav": false,
+      "items": [
+        "@HOME@/Pictures/Wallpapers/Live/moire.frag",
+        "@HOME@/Pictures/Wallpapers/Live/contours.frag"
+      ]
+    },
+    {
+      "id": "photo",
+      "name": "Photography",
+      "fav": false,
+      "items": []
+    },
+    {
+      "id": "personal",
+      "name": "Personal Collection",
+      "fav": false,
+      "items": []
+    }
+  ],
+  "slideshows": [
+    {
+      "id": "my5uk06g10",
+      "name": "New slideshow",
+      "from": {
+        "kind": "category",
+        "value": "Unsorted"
+      },
+      "minutes": 30,
+      "order": "shuffle",
+      "exclude": []
+    }
+  ],
+  "schedules": [
+    {
+      "id": "day",
+      "name": "Day and night",
+      "slots": [
+        {
+          "name": "Morning",
+          "at": "sunrise",
+          "source": {
+            "type": "wallpaper",
+            "id": "@HOME@/Pictures/Wallpapers/Live/mist.frag"
+          }
+        },
+        {
+          "name": "Afternoon",
+          "at": "12:00",
+          "source": {
+            "type": "wallpaper",
+            "id": "@HOME@/Pictures/Wallpapers/Live/contours.frag"
+          }
+        },
+        {
+          "name": "Evening",
+          "at": "sunset-45",
+          "source": {
+            "type": "wallpaper",
+            "id": "@HOME@/Pictures/Wallpapers/Live/moire.frag"
+          }
+        },
+        {
+          "name": "Night",
+          "at": "21:30",
+          "source": {
+            "type": "wallpaper",
+            "id": "@HOME@/Pictures/Wallpapers/Live/stars.frag"
+          }
+        }
+      ]
+    }
+  ],
+  "transition": {
+    "type": "crossfade",
+    "workspaceMs": 420,
+    "changeMs": 1100,
+    "pool": [
+      "crossfade",
+      "wipe",
+      "wave",
+      "grow",
+      "center"
+    ],
+    "perWorkspace": {}
+  },
+  "slideshow": {
+    "paused": false,
+    "minutes": 30,
+    "order": "shuffle"
+  },
+  "performance": {
+    "pause": "fullscreen",
+    "battery": true,
+    "holdShows": true,
+    "shaderFps": 30,
+    "shaderScale": 1,
+    "maxHeight": 1080,
+    "maxFps": 60,
+    "preload": true
+  },
+  "automation": {
+    "onWorkspace": false,
+    "randomOnStart": false,
+    "connect": {
+      "enabled": false,
+      "source": null
+    }
+  },
+  "theme": {
+    "terminal": false,
+    "launcher": false,
+    "panels": false,
+    "dock": false
+  },
+  "look": {
+    "grey": false,
+    "dim": 0
+  },
+  "location": {
+    "lat": null,
+    "lon": null
+  },
+  "folders": []
+}

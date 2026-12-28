@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Glass
+Comment=Transparency, blur, tint and corners of the desktop
+Exec=@HOME@/.local/bin/aether-wall open glass
+Icon=aether-settings
+Categories=Settings;
+Keywords=theme;transparency;blur;appearance;tint;

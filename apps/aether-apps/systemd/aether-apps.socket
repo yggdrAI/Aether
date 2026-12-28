@@ -1,0 +1,9 @@
+[Unit]
+Description=Application manager backend, started when something connects
+
+[Socket]
+ListenStream=%t/aether-apps.sock
+SocketMode=0600
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,93 @@
+#!/bin/sh
+# Controls the custom desktop shell and routes keyboard shortcuts.
+# When the shell is off, every shortcut falls back to Noctalia.
+unit=aether-shell.service
+bars="$HOME/.local/share/aether-bars"
+active() { systemctl --user -q is-active $unit; }
+ipc() { qs -c aether ipc call "$@" >/dev/null; }
+noct() { noctalia msg "$@" >/dev/null; }
+start_noctalia() { pgrep -u "$(id -u)" -x noctalia >/dev/null || uwsm app -- noctalia >/dev/null 2>&1 & }
+shot() { # $1: region, window or full. Aether Capture does it when it is there; without it the image goes to the clipboard and the annotator
+  [ -x "$HOME/.local/bin/aether-capture" ] && [ -e "${XDG_RUNTIME_DIR:-/tmp}/aether-capture.sock" ] && exec "$HOME/.local/bin/aether-capture" shot "$1"
+  f=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/shot-XXXXXX.png") || exit 1
+  if [ "$1" = region ]; then
+    g=$(slurp -d -b 00000088 -c ffffffcc -s ffffff12 -w 1) || { rm -f "$f"; exit 0; }
+    grim -g "$g" "$f"
+  elif [ "$1" = window ]; then
+    g=$(hyprctl activewindow -j | jq -r 'select(.at) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'); [ -n "$g" ] || { rm -f "$f"; exit 0; }
+    grim -g "$g" "$f"
+  else grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" "$f"; fi
+  wl-copy --type image/png < "$f"
+  swash --stdin --name "swash-$(date +'%Y-%m-%d_%H:%M:%S').png" < "$f"; rm -f "$f"
+}
+act() {
+  if active; then case "$1" in
+    launcher|center|control|clipboard|session|keys) ipc shell toggle "$1" ;;
+    wallpaper)   "$HOME/.local/bin/aether-wall" open ;;
+    apps)        "$HOME/.local/bin/aether-apps" toggle ;;
+    emoji)       ipc launcher search : ;;
+    switcher)    ipc shell switcher ;;
+    overview)    ipc shell overview ;;
+    volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down|play|next|previous) ipc keys "$(echo "$1" | tr - _)" ;;
+    lock)        exec "$HOME/.local/bin/aether-lock" ;;
+    shot-region) shot region ;;
+    shot-window) shot window ;;
+    shot-full)   shot full ;;
+  esac; else case "$1" in
+    launcher)    noct panel-toggle launcher ;;
+    center)      noct panel-toggle control-center notifications ;;
+    control)     noct panel-toggle control-center ;;
+    clipboard)   noct panel-toggle clipboard ;;
+    session)     noct panel-toggle session ;;
+    wallpaper)   noct panel-toggle wallpaper ;;
+    apps)        "$HOME/.local/bin/aether-apps" toggle ;;
+    emoji)       noct panel-toggle launcher /emo ;;
+    switcher|overview) noct window-switcher ;;
+    play)        noct media toggle ;;
+    next|previous) noct media "$1" ;;
+    lock)        noct session lock ;;
+    shot-region|shot-window) noct screenshot-region ;;
+    shot-full)   noct screenshot-fullscreen ;;
+    *)           noct "$1" ;;
+  esac; fi
+}
+case "${1:-toggle}" in
+  start)    systemctl --user reset-failed $unit 2>/dev/null; systemctl --user start $unit ;;
+  stop)     systemctl --user stop $unit; start_noctalia ;;
+  restart)  systemctl --user restart $unit ;;
+  toggle)   if active; then "$0" stop; else "$0" start; fi ;;
+  status)   systemctl --user status $unit --no-pager ;;
+  log)      journalctl --user -u $unit -b --no-pager -n "${2:-50}" ;;
+  do)       act "$2" ;;
+  check)
+    for u in aether-shell hypridle kdeconnect; do printf '%-12s %s\n' "$u" "$(systemctl --user is-active $u)"; done
+    e=$(hyprctl configerrors | grep -v '^$'); echo "Hyprland config: ${e:-no errors}"
+    if hyprctl plugin list | grep -q aetherbars; then echo "Window buttons: loaded"; else echo "Window buttons: not loaded; run: aether-shell bars"; fi
+    pid=$(systemctl --user show -p MainPID --value $unit)
+    [ "$pid" != 0 ] && awk '/^Pss:/{printf "Shell memory: %d MB\n", $2/1024}' "/proc/$pid/smaps_rollup"
+    if journalctl --user -u $unit _PID="$pid" --no-pager 2>/dev/null | grep -q 'built against Qt'; then
+      echo "Quickshell: built for a different Qt version; it needs a rebuilt package (see ~/.config/aether-shell/README.md)"
+    else echo "Quickshell: matches the installed Qt"; fi ;;
+  launcher) act launcher ;;
+  # Service hooks. Only one program may own notifications and password prompts.
+  _release) pkill -u "$(id -u)" -x noctalia; i=0; while pgrep -u "$(id -u)" -x noctalia >/dev/null && [ $i -lt 30 ]; do i=$((i+1)); sleep 0.1; done
+    pkill -KILL -u "$(id -u)" -x noctalia; # it can hang while quitting
+    # Noctalia rewrites app colours while it runs; put the Aether ones back
+    c="$HOME/.config"
+    grep -q '^ColorScheme=noctalia' "$c/kdeglobals" 2>/dev/null && [ -s "$c/aether-shell/kdeglobals" ] && cp "$c/aether-shell/kdeglobals" "$c/kdeglobals"
+    for v in 3.0 4.0; do [ -s "$c/gtk-$v/aether.css" ] && sed -i 's/"noctalia\.css"/"aether.css"/' "$c/gtk-$v/gtk.css"; done
+    sed -i 's|^include themes/noctalia.conf|include themes/aether.conf|' "$c/kitty/kitty.conf"
+    true ;;
+  _fallback) systemctl --user stop hypridle.service; start_noctalia; wait ;;
+  bars) # title bars: rebuilt for the installed Hyprland, then loaded
+    echo "Building the window buttons (about 15 seconds)"
+    if make -B -j4 -C "$bars" >"$bars/build.log" 2>&1; then hyprctl plugin unload "$bars/aetherbars.so" >/dev/null; hyprctl plugin load "$bars/aetherbars.so" >/dev/null; echo "Done"
+    else echo "The build failed; windows work without buttons until it succeeds. See $bars/build.log"; exit 1; fi ;;
+  theme) if [ -n "$2" ]; then qs -c aether ipc call theme set "$2"; else qs -c aether ipc call theme get; fi ;;
+  motion) # how things move: motion | motion PRESET | motion KEY VALUE
+    case "$2" in "") qs -c aether ipc call motion get ;; cinematic|fluid|minimal|performance) qs -c aether ipc call motion set preset "$2" ;; on|off) qs -c aether ipc call motion set on "$2" ;; *) qs -c aether ipc call motion set "$2" "${3:-}" ;; esac ;;
+  _login)   # after a Hyprland update the plugin no longer matches and is skipped: rebuild it
+    [ "$(cat "$bars/aetherbars.so.version" 2>/dev/null)" = "${HYPRLAND_INSTANCE_SIGNATURE%%_*}" ] || "$0" bars >/dev/null 2>&1 &
+    systemctl --user -q is-enabled $unit || start_noctalia ;;
+  *)        echo "usage: aether-shell [start|stop|restart|toggle|status|log|check|theme [dynamic|dark|light|aether|custom]|motion [cinematic|fluid|minimal|performance|on|off|<setting> <value>]|bars|do <action>]"; exit 2 ;;
+esac

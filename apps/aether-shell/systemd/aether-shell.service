@@ -1,0 +1,25 @@
+[Unit]
+Description=Aether desktop shell (Quickshell)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+Wants=hypridle.service
+StartLimitIntervalSec=60
+StartLimitBurst=4
+# If it keeps crashing, bring Noctalia back instead of leaving no desktop
+OnFailure=aether-shell-fallback.service
+
+[Service]
+# Return freed memory promptly, and draw only on the Radeon. Panels.qml strips
+# both from launched apps.
+Environment="MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+Environment=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+ExecStartPre=-%h/.local/bin/aether-shell _release
+ExecStart=/usr/bin/qs -c aether --no-color
+Restart=on-failure
+RestartMode=direct
+RestartSec=1
+Slice=session-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

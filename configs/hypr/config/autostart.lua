@@ -3,7 +3,7 @@
 
 hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
-    -- The Mono shell starts as a service; this starts Noctalia only if that is disabled
-    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/mono-shell _login")
+    -- The Aether shell starts as a service; this starts Noctalia only if that is disabled
+    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/aether-shell _login")
     hl.exec_cmd("xhost +SI:localuser:root")
 end)

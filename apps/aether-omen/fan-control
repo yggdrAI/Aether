@@ -1,0 +1,9 @@
+#!/bin/sh
+# Aether Omen: the only part that runs as administrator. It knows two words and writes one number to HP's own fan driver.
+[ $# -eq 1 ] || exit 2
+case "$1" in max) v=0 ;; auto) v=2 ;; *) echo "fan-control max|auto" >&2; exit 2 ;; esac
+for h in /sys/class/hwmon/hwmon*; do
+  read -r n < "$h/name" || continue
+  [ "$n" = hp ] && [ -w "$h/pwm1_enable" ] && { echo "$v" > "$h/pwm1_enable"; exit; }
+done
+echo "no HP fan driver" >&2; exit 1

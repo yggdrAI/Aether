@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=star;
+X-KDE-Priority=TopLevel
+
+[Desktop Action star]
+Name=Star or Unstar
+Icon=starred-symbolic
+Exec=@HOME@/.local/bin/aether-files star %F

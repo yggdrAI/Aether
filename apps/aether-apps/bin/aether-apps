@@ -1,0 +1,21 @@
+#!/bin/sh
+# Application manager: opens the window, and a few commands for the terminal.
+A="$HOME/.local/share/aether-apps"
+window() { timeout 3 qs -c aether-apps ipc call apps "$@" >/dev/null 2>&1; }
+open() { # section, or app|personalise|uninstall ID, or a section and a search
+  if window open "${1:-}" "${2:-}"; then hyprctl dispatch 'hl.dsp.focus({ window = "class:aether-apps" })' >/dev/null; return; fi
+  # Drawn by the Radeon that runs the screen. These settings are removed again for apps started from it.
+  export AETHER_APPS_SECTION="${1:-}" AETHER_APPS_ARG="${2:-}"
+  export MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+  export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json QT_LOGGING_RULES="quickshell.io.socket.warning=false"
+  exec qs -c aether-apps --no-color
+}
+case "${1:-open}" in
+  open)   shift; open "$@" ;;
+  toggle) window close || open ;;
+  check)  systemctl --user start aether-apps-check.service && journalctl --user -u aether-apps-check -n 3 --no-pager -o cat ;;
+  status) systemctl --user status aether-apps.socket aether-apps.service aether-apps-check.timer --no-pager -n 5 ;;
+  log)    journalctl --user -u aether-apps -u aether-apps-check --no-pager -n "${2:-50}" ;;
+  undo)   cd "$A" && exec python3 -c 'from aetherapps import backup; print("Undone:", backup.undo()["note"])' ;;
+  *)      echo "usage: aether-apps [open [section] | open app|personalise|uninstall ID | toggle | check | status | log [lines] | undo]"; exit 2 ;;
+esac

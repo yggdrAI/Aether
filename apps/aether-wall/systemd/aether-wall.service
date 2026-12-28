@@ -1,0 +1,26 @@
+[Unit]
+Description=Aether wallpaper engine (Quickshell)
+# Starts and stops with the Aether shell, so it never draws over Noctalia's own wallpaper
+PartOf=aether-shell.service graphical-session.target
+After=graphical-session.target
+Conflicts=aether-shell-fallback.service
+ConditionEnvironment=WAYLAND_DISPLAY
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+# Everything runs on the Radeon that drives the screen. The last three lines stop Qt
+# from probing the RTX 4060 for video decoding, which would keep it awake.
+Environment="MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+Environment=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+Environment=LIBVA_DRIVER_NAME=radeonsi QT_FFMPEG_DECODING_HW_DEVICE_TYPES=vaapi QT_FFMPEG_ENCODING_HW_DEVICE_TYPES=none
+# Hyprland closes its socket after each answer, which Quickshell would log as a warning
+Environment="QT_LOGGING_RULES=quickshell.io.socket.warning=false"
+Environment=CUDA_VISIBLE_DEVICES=-1 VDPAU_DRIVER=none
+ExecStart=/usr/bin/qs -c aether-wall --no-color
+Restart=on-failure
+RestartSec=1
+Slice=session-graphical.slice
+
+[Install]
+WantedBy=aether-shell.service

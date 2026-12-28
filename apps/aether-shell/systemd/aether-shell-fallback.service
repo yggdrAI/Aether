@@ -1,0 +1,7 @@
+[Unit]
+Description=Start Noctalia after the Aether shell failed
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/aether-shell _fallback

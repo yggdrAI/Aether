@@ -10,3 +10,24 @@ node_modules/
 dist/
 build/
 .DS_Store
+
+# Built from source, never committed
+target/
+*.o
+*.so
+*.so.version
+*.so.new
+*.moc
+/apps/aether-nexus/aether-nexus-bin
+/apps/aether-omen/aether-omen-bin
+/apps/aether-capture/aether-capture-bin
+/apps/aether-sonora/aether-sonora-dsp
+/apps/aether-files/icons/glyphs
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+*.before
+*.db
+*.sqlite
+*.cred

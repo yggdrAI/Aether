@@ -1,1 +1,0 @@
-../../mono/components/Theme.qml

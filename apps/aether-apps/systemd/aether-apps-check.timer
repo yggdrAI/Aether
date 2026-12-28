@@ -1,0 +1,11 @@
+[Unit]
+Description=Look for application updates
+
+[Timer]
+# Changed by Settings in the application manager (aether-apps-check.timer.d/when.conf)
+OnCalendar=daily
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1 @@
+../../configs/hypr/config/aether-capture.lua

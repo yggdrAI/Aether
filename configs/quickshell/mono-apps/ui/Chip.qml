@@ -1,1 +1,0 @@
-../../mono-wall/ui/Chip.qml

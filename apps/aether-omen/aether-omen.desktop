@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Aether Omen
+GenericName=Hardware control center
+Comment=Temperatures, load, battery, fans and power profiles
+Exec=aether-omen open
+Icon=aether-omen
+Categories=System;Monitor;
+Keywords=aether-omen;hardware;temperature;fan;cpu;gpu;battery;profile;performance;monitor;sensors;
+StartupWMClass=aether-omen
+Actions=profiles;thermals;
+
+[Desktop Action profiles]
+Name=Power profiles
+Exec=aether-omen open profiles
+
+[Desktop Action thermals]
+Name=Thermals
+Exec=aether-omen open thermals

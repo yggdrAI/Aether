@@ -1,0 +1,25 @@
+[package]
+name = "aether-capture"
+version = "1.0.0"
+edition = "2021"
+description = "Aether Capture: screenshots, screen recording, annotation and a aether-capture library for Hyprland"
+
+[[bin]]
+name = "aether-capture"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+rusqlite = "0.32"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "pnm", "gif"] }
+webp = { version = "0.3", default-features = false }
+libc = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# For trying things out: our own code compiles fast, the image libraries still run fast
+[profile.dev.package."*"]
+opt-level = 3

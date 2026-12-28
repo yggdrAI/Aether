@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Aether Keys
+GenericName=Keyboard shortcuts
+Comment=Find, change and create keyboard shortcuts
+Exec=@HOME@/.local/bin/aether-keys open
+Icon=aether-keys
+Categories=Settings;Utility;
+Keywords=keyboard;shortcut;shortcuts;keys;keybinding;hotkey;bind;profile;hyprland;
+StartupWMClass=aether-keys
+Actions=new;quick;test;
+X-Aether-Shell=true
+
+[Desktop Action new]
+Name=New shortcut
+Exec=@HOME@/.local/bin/aether-keys open new
+
+[Desktop Action quick]
+Name=Look something up
+Exec=@HOME@/.local/bin/aether-keys quick
+
+[Desktop Action test]
+Name=Test keys
+Exec=@HOME@/.local/bin/aether-keys open test

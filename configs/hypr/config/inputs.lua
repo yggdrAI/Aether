@@ -12,7 +12,7 @@ hl.config({
 })
 
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
--- 3 fingers up/down and 4 fingers up/down are set in mono-gestures.lua. Before that:
+-- 3 fingers up/down and 4 fingers up/down are set in aether-gestures.lua. Before that:
 -- hl.gesture({ fingers = 3, direction = "down",       action = "close" })
 -- hl.gesture({ fingers = 3, direction = "up",         action = "fullscreen" })
 hl.gesture({ fingers = 3, direction = "left",       action = "float" })

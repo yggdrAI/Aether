@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Motion Settings
+Comment=How windows, workspaces, the dock and panels move
+Exec=@HOME@/.local/bin/aether-wall open motion
+Icon=aether-settings
+Categories=Settings;
+Keywords=animation;motion;speed;effects;reduced;performance;workspace;

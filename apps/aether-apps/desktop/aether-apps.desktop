@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Application Manager
+GenericName=Software and updates
+Comment=Install, update, remove and personalise applications
+Exec=@HOME@/.local/bin/aether-apps open
+Icon=aether-apps
+Categories=System;PackageManager;
+Keywords=store;software;pacman;aur;flatpak;appimage;update;uninstall;icons;dock;launcher;
+StartupWMClass=aether-apps
+Actions=updates;discover;
+X-Aether-Shell=true
+
+[Desktop Action updates]
+Name=Updates
+Exec=@HOME@/.local/bin/aether-apps open updates
+
+[Desktop Action discover]
+Name=Find applications
+Exec=@HOME@/.local/bin/aether-apps open discover

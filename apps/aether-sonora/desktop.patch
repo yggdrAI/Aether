@@ -1,0 +1,119 @@
+diff -ruN a/.config/quickshell/aether/bar/Bar.qml b/.config/quickshell/aether/bar/Bar.qml
+--- a/.config/quickshell/aether/bar/Bar.qml	2026-12-27 17:00:20.294490142 +0530
++++ b/.config/quickshell/aether/bar/Bar.qml	2026-12-27 17:00:20.302310285 +0530
+@@ -104,6 +104,7 @@
+                 onClicked: Panels.systemMonitor()
+             }
+         }
++        NowPlaying { ink: bar.ink; anchors.verticalCenter: parent.verticalCenter }
+         Tray { window: bar; plain: bar.immersive }
+         StatusIcons { calendar: calendar; ink: bar.ink; accent: bar.accent; red: bar.red }
+     }
+diff -ruN a/.config/quickshell/aether/bar/NowPlaying.qml b/.config/quickshell/aether/bar/NowPlaying.qml
+--- a/.config/quickshell/aether/bar/NowPlaying.qml	1970-01-01 05:30:00.000000000 +0530
++++ b/.config/quickshell/aether/bar/NowPlaying.qml	2026-12-27 17:00:20.304357192 +0530
+@@ -0,0 +1,46 @@
++import QtQuick
++import Quickshell
++import Quickshell.Io
++import Quickshell.Widgets
++import qs.components
++import qs.services
++
++// The song of whichever player is on, small. Part of Aether Sonora; its settings switch it off.
++Item {
++    id: root
++    property color ink: Theme.wallInk
++    readonly property var p: Media.player
++    readonly property bool playing: p?.isPlaying ?? false
++    property bool wanted: false
++    property bool stale: false // paused for ten minutes: the bar gets its room back
++    onPlayingChanged: if (playing) stale = false
++    Timer { running: !root.playing && root.p !== null; interval: 600000; onTriggered: root.stale = true }
++    readonly property bool on: wanted && !stale && (p?.trackTitle ?? "") !== ""
++    visible: width > 0.5; clip: true
++    implicitHeight: 32; implicitWidth: on ? row.width + 14 : 0
++    Behavior on implicitWidth { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
++    function run(what: string): void { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/aether-sonora", what]); }
++    readonly property bool tipWanted: m.containsMouse && Ui.panel === ""
++    readonly property string tip: `${p?.trackTitle ?? ""}\n${[p?.trackArtist, p?.identity].filter(x => x).join("  ·  ")}\nRight-click to ${playing ? "pause" : "play"}, scroll to skip`
++    onTipWantedChanged: tipWanted ? Tips.show(root, tip) : Tips.hide(root)
++    onTipChanged: if (tipWanted) Tips.show(root, tip)
++    Component.onDestruction: Tips.hide(root)
++    FileView { path: Quickshell.env("HOME") + "/.config/aether-sonora/config.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: try { root.wanted = JSON.parse(text()).bar !== false; } catch (e) {} }
++    Row {
++        id: row
++        x: 5; height: 32; spacing: 7
++        ClippingRectangle {
++            anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 5; color: Qt.alpha(root.ink, 0.14)
++            Icon { anchors.centerIn: parent; name: "music_note"; size: 13; color: root.ink }
++            Image { anchors.fill: parent; source: root.p?.trackArtUrl ?? ""; sourceSize: Qt.size(40, 40); fillMode: Image.PreserveAspectCrop; asynchronous: true }
++        }
++        Label { height: 32; width: Math.min(implicitWidth, 190); text: root.p?.trackTitle ?? ""; textFormat: Text.PlainText; color: root.ink; font.pixelSize: 13; opacity: root.playing ? 1 : 0.6 }
++    }
++    MouseArea {
++        id: m
++        property real wheel: 0
++        anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
++        onClicked: e => e.button === Qt.RightButton ? Media.toggle() : root.run(e.button === Qt.MiddleButton ? "open" : "mini")
++        onWheel: e => { wheel += e.angleDelta.y; if (Math.abs(wheel) >= 120) { if (wheel < 0) Media.next(); else Media.previous(); wheel = 0; } }
++    }
++}
+diff -ruN a/.config/quickshell/aether/services/Media.qml b/.config/quickshell/aether/services/Media.qml
+--- a/.config/quickshell/aether/services/Media.qml	2026-12-27 17:00:20.296318533 +0530
++++ b/.config/quickshell/aether/services/Media.qml	2026-12-27 17:00:20.303439184 +0530
+@@ -4,7 +4,12 @@
+ import Quickshell.Services.Mpris
+ 
+ Singleton {
+-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values.find(p => p.trackTitle) ?? null
++    id: root
++    // The one that plays; if none does, the one that played last, so that "play" goes on with it
++    property var last: null
++    readonly property var running: Mpris.players.values.find(p => p.isPlaying) ?? null
++    onRunningChanged: if (running) last = running
++    readonly property var player: running ?? Mpris.players.values.find(p => p === last && p.trackTitle) ?? Mpris.players.values.find(p => p.trackTitle) ?? null
+     function toggle(): void { if (player?.canTogglePlaying) player.togglePlaying(); }
+     function next(): void { if (player?.canGoNext) player.next(); }
+     function previous(): void { if (player?.canGoPrevious) player.previous(); }
+diff -ruN a/.config/quickshell/aether-lock/face/Face.qml b/.config/quickshell/aether-lock/face/Face.qml
+--- a/.config/quickshell/aether-lock/face/Face.qml	2026-12-27 17:00:20.298012473 +0530
++++ b/.config/quickshell/aether-lock/face/Face.qml	2026-12-27 17:00:20.305455003 +0530
+@@ -158,4 +158,5 @@
+         y: root.layout === "centre" ? clock.y + clock.height + 36 : root.layout === "split" ? root.height * 0.1 : (root.height - height) / 2
+     }
+     Info { id: info; anchors { top: parent.top; right: parent.right; topMargin: 22; rightMargin: 28 } ink: root.inkFor(info); opacity: root.enter }
++    Song { id: song; anchors { bottom: parent.bottom; left: parent.left; bottomMargin: 24; leftMargin: 28 } ink: root.inkFor(song); opacity: root.enter }
+ }
+diff -ruN a/.config/quickshell/aether-lock/face/Song.qml b/.config/quickshell/aether-lock/face/Song.qml
+--- a/.config/quickshell/aether-lock/face/Song.qml	1970-01-01 05:30:00.000000000 +0530
++++ b/.config/quickshell/aether-lock/face/Song.qml	2026-12-27 17:00:20.306283594 +0530
+@@ -0,0 +1,17 @@
++import QtQuick
++import Quickshell
++import Quickshell.Io
++import Quickshell.Services.Mpris
++import qs.components
++
++// What is playing, as words only: nothing here can be pressed. Part of Aether Sonora; its settings switch it off.
++Row {
++    id: root
++    property color ink
++    property bool wanted: false
++    readonly property var p: Mpris.players.values.find(p => p.isPlaying) ?? null
++    visible: wanted && (p?.trackTitle ?? "") !== ""; spacing: 8
++    FileView { path: Quickshell.env("HOME") + "/.config/aether-sonora/config.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: try { root.wanted = JSON.parse(text()).lock !== false; } catch (e) {} }
++    Icon { name: "music_note"; size: 17; fill: 1; height: 22; color: root.ink }
++    Label { height: 22; width: Math.min(implicitWidth, 420); textFormat: Text.PlainText; color: root.ink; font.pixelSize: 13; text: [root.p?.trackTitle, root.p?.trackArtist].filter(x => x).join(", ") }
++}
+diff -ruN a/.local/share/aether-keys/aether_keys/names.py b/.local/share/aether-keys/aether_keys/names.py
+--- a/.local/share/aether-keys/aether_keys/names.py	2026-12-27 17:00:20.300373263 +0530
++++ b/.local/share/aether-keys/aether_keys/names.py	2026-12-27 17:00:20.306992853 +0530
+@@ -75,6 +75,7 @@
+     if base == "aether-wall" and a in WALL: return WALL[a], "Display", "background picture", ""
+     if base == "aether-apps": return "Open the application manager", "Applications", "install uninstall software", "aether-apps"
+     if base == "aether-omen": return "Open Aether Omen, the hardware control center", "System", "temperature fans profile performance battery monitor", "aether-omen"
++    if base == "aether-sonora": return ("Open or close the mini player", "Audio", "music mini player song", "aether-sonora") if a == "mini" else ("Open Aether Sonora, the music studio", "Audio", "music player spotify library equalizer lyrics", "aether-sonora")
+     if base == "aether-keys":
+         if a == "sound-output": return "Switch to the next sound output", "Audio", "speakers headphones device", ""
+         return ("Open the quick shortcut list" if a == "quick" else "Open Aether Keys"), "System", "keyboard shortcuts keybindings manager", "aether-keys"

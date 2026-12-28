@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Small helpers for Dolphin: its right-click actions, the settings page (Wallpapers > Files) and profiles.
+Dolphin itself is the normal package; everything here goes through its own settings files."""
+import json, os, re, shutil, subprocess, sys
+from pathlib import Path
+H = Path.home(); CONF = Path(os.environ.get("XDG_CONFIG_HOME") or H / ".config"); DATA = Path(os.environ.get("XDG_DATA_HOME") or H / ".local/share")
+RC, GLOBALS, UI = CONF / "dolphinrc", CONF / "kdeglobals", DATA / "kxmlgui5/dolphin/dolphinui.rc"
+VIEW, THEME, PROFILES = DATA / "dolphin/view_properties/global/.directory", CONF / "aether-shell/theme.json", CONF / "aether-shell/files-profiles"
+
+def write(path, text):
+    path = Path(os.path.realpath(path)); path.parent.mkdir(parents=True, exist_ok=True); new = path.with_name(path.name + ".new"); new.write_text(text)
+    if path.exists(): shutil.copymode(path, new)
+    os.replace(new, path)
+def value(path, group, key, default=None):
+    here = ""
+    for line in path.read_text().splitlines() if path.exists() else []:
+        if line.startswith("["): here = line.strip()
+        elif here == f"[{group}]" and re.split(r"[=\[]", line, maxsplit=1)[0].strip() == key: return line.split("=", 1)[1].strip()
+    return default
+def put(path, group, key, val): # changes one line and leaves the rest of the file alone; None removes it
+    lines = path.read_text().splitlines() if path.exists() else []; head = f"[{group}]"; at = next((i for i, l in enumerate(lines) if l.strip() == head), None)
+    if at is None:
+        if val is None: return
+        lines += ([""] if lines and lines[-1] else []) + [head, f"{key}={val}"]
+    else:
+        end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("[")), len(lines)); hit = next((i for i in range(at + 1, end) if re.split(r"[=\[]", lines[i], maxsplit=1)[0].strip() == key), None)
+        if hit is not None: lines[hit:hit + 1] = [] if val is None else [f"{key}={val}"]
+        elif val is not None:
+            while end > at + 1 and not lines[end - 1].strip(): end -= 1
+            lines.insert(end, f"{key}={val}")
+    write(path, "\n".join(lines) + "\n")
+def say(text, body=""): subprocess.Popen(["notify-send", "-a", "Files", "-i", "system-file-manager", text, body], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def clip(text): subprocess.run(["wl-copy", "--type", "text/plain"], input=text.encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def free(path): # never replaces anything
+    path = Path(path); n = 2; out = path
+    while os.path.lexists(out): out = path.with_name(f"{path.stem} {n}{path.suffix}"); n += 1
+    return out
+
+# ---- stars are ordinary tags, kept in the file's own attributes, so nothing is moved
+def tags(p):
+    try: return [t for t in os.getxattr(p, "user.xdg.tags").decode().split(",") if t]
+    except OSError: return []
+def star(paths):
+    on = not all("Starred" in tags(p) for p in paths); bad = []
+    for p in paths:
+        t = [x for x in tags(p) if x != "Starred"] + (["Starred"] if on else [])
+        try: os.setxattr(p, "user.xdg.tags", ",".join(t).encode()) if t else os.removexattr(p, "user.xdg.tags")
+        except OSError: bad.append(os.path.basename(p))
+    say("Starred" if on else "No longer starred", "Could not mark: " + ", ".join(bad) + " (read-only, or a drive without tags)" if bad else "Find them under Favourites in the sidebar" if on else "")
+def relative(paths): # from the Git project they are in, otherwise from home
+    out = []
+    for p in map(Path, paths):
+        root = next((d for d in [p, *p.parents] if (d / ".git").exists() and d != p), H); out.append(os.path.relpath(p, root))
+    clip("\n".join(out)); say("Relative path copied", "\n".join(out[:3]))
+def link(paths):
+    for p in map(Path, paths):
+        to = free(p.with_name("Link to " + p.name))
+        try: os.symlink(p, to)
+        except OSError as e: say("No link made", str(e))
+def terminal(*cmd, cwd=None): subprocess.Popen(["kitty", "--class", "aether-files", *(["-d", str(cwd)] if cwd else []), *cmd], start_new_session=True)
+def run(paths): # asks for a command and shows what will happen before it does
+    here = Path(paths[0]).parent
+    code = 'printf "\\033[1mRun a command on:\\033[0m\\n"; for f; do printf "  %s\\n" "$f"; done; printf "\\nThe files are added at the end; write {} to put them elsewhere.\\n"; read -r -e -p "Command: " c || exit; [ -n "$c" ] || exit; q=$(printf "%q " "$@"); case "$c" in *"{}"*) c="${c//\\{\\}/$q}";; *) c="$c $q";; esac; printf "\\n\\033[2m%s\\033[0m\\n\\n" "$c"; eval "$c"; printf "\\nFinished (%s). Enter closes this window." $?; read -r'
+    terminal("bash", "-c", code, "run", *paths, cwd=here)
+def big(folder): # shows, never deletes
+    code = r'''cd -- "$1" || exit; printf "\033[1mLargest in %s\033[0m\n\nFolders\n" "$PWD"; du -xh --max-depth=2 . 2>/dev/null | sort -rh | sed 1d | head -12; printf "\nFiles\n"; find . -xdev -type f -printf "%s\t%p\n" 2>/dev/null | sort -rn | head -25 | numfmt --field=1 --to=iec --padding=7; printf "\nNothing was changed. Enter closes this window."; read -r'''
+    terminal("bash", "-c", code, "big", folder, cwd=folder)
+def code(paths): subprocess.Popen(["code", *paths], start_new_session=True)
+def compare(paths):
+    if len(paths) != 2 and len(paths) != 3: return say("Choose two or three files or folders to compare")
+    subprocess.Popen(["meld", *paths], start_new_session=True)
+
+# ---- settings: name -> (file, group, key, normal value)
+SET = {"icons": (RC, "IconsMode", "IconSize", 64), "previews": (RC, "IconsMode", "PreviewSize", 96), "rows": (RC, "DetailsMode", "IconSize", 24), "compact": (RC, "CompactMode", "IconSize", 24), "tight": (RC, "IconsMode", "CompactSpacing", False), "sidebar": (RC, "PlacesPanel", "IconSize", 22),
+       "session": (RC, "General", "RememberOpenedTabs", True), "split": (RC, "General", "SplitView", False), "per_folder": (RC, "General", "GlobalViewProps", True), "tabs": (RC, "General", "AlwaysShowTabBar", False), "tips": (RC, "General", "ShowToolTips", False), "path": (RC, "General", "ShowFullPath", False), "start": (RC, "General", "HomeUrl", str(H)),
+       "view": (VIEW, "Dolphin", "ViewMode", 0), "show_previews": (VIEW, "Dolphin", "PreviewsShown", True), "hidden": (VIEW, "Settings", "HiddenFilesShown", False), "single": (GLOBALS, "KDE", "SingleClick", False)}
+MENU = {"menu_split": "ShowOpenInSplitView", "menu_window": "ShowOpenInNewWindow", "menu_tab": "ShowOpenInNewTab", "menu_copy": "ShowCopyMoveMenu", "menu_duplicate": "ShowDuplicateHere", "menu_location": "ShowCopyLocation", "menu_terminal": "ShowOpenTerminal", "menu_sort": "ShowSortBy", "menu_view": "ShowViewMode"}
+for k, v in MENU.items(): SET[k] = (RC, "ContextMenu", v, k not in ("menu_sort", "menu_view"))
+FONT = ("IconsMode", "CompactMode", "DetailsMode")
+def parse(raw, normal):
+    if raw is None: return normal
+    if isinstance(normal, bool): return raw.lower() in ("true", "1")
+    try: return int(raw) if isinstance(normal, int) else raw
+    except ValueError: return normal
+def settings():
+    out = {k: parse(value(f, g, n), d) for k, (f, g, n, d) in SET.items()}; f = value(RC, "IconsMode", "ViewFont")
+    out["font"] = int(float(f.split(",")[1])) if f and value(RC, "IconsMode", "UseSystemFont") == "false" else 0
+    out["profiles"] = profiles(); return out
+def change(key, val):
+    if key == "font":
+        n = int(val)
+        for g in FONT:
+            if n: put(RC, g, "UseSystemFont", "false"); put(RC, g, "ViewFont", f"Inter,{n},-1,5,400,0,0,0,0,0,0,0,0,0,0,1")
+            else: put(RC, g, "UseSystemFont", None); put(RC, g, "ViewFont", None)
+        return
+    if key not in SET: sys.exit("Unknown setting: " + key)
+    f, g, n, d = SET[key]; v = parse(val, d)
+    put(f, g, n, str(v).lower() if isinstance(d, bool) else str(v))
+    if f == VIEW: touch()
+    if key == "single": subprocess.run(["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:3", "int32:0"], stderr=subprocess.DEVNULL)
+def touch(): # so that Dolphin takes the shared view settings over older ones of single folders
+    from datetime import datetime
+    n = datetime.now(); put(VIEW, "Dolphin", "Timestamp", f"{n.year},{n.month},{n.day},{n.hour},{n.minute},{n.second}"); put(VIEW, "Dolphin", "Version", "4")
+
+# ---- profiles: everything about how Dolphin looks, under a name
+PARTS = {"dolphinrc": RC, "dolphinui.rc": UI, "view": VIEW}
+def clean(name):
+    name = name.strip()
+    if not re.fullmatch(r"[\w][\w \-.]{0,39}", name): sys.exit("A profile name has letters, digits, spaces, - and .")
+    return name
+def profiles(): return sorted(p.name for p in PROFILES.iterdir() if p.is_dir()) if PROFILES.is_dir() else []
+def theme():
+    try: return json.loads(THEME.read_text())
+    except (OSError, ValueError): return {}
+def save(name):
+    d = PROFILES / clean(name); d.mkdir(parents=True, exist_ok=True)
+    for n, f in PARTS.items():
+        if f.exists(): shutil.copy2(f, d / n)
+        else: (d / n).unlink(missing_ok=True)
+    (d / "more.json").write_text(json.dumps({"glass": theme().get("parts", {}).get("files", {}), "single": settings()["single"]}))
+def use(name):
+    d = PROFILES / clean(name)
+    if not d.is_dir(): sys.exit("No such profile: " + name)
+    for n, f in PARTS.items():
+        if (d / n).exists(): write(f, (d / n).read_text())
+    touch(); more = json.loads((d / "more.json").read_text()); change("single", str(more["single"]).lower()); t = theme()
+    if t:
+        p = dict(t.get("parts", {})); p["files"] = more["glass"]
+        if not more["glass"]: del p["files"]
+        t["parts"] = p; write(THEME, json.dumps(t, indent=4) + "\n")
+def forget(name): d = PROFILES / clean(name); [f.unlink() for f in d.iterdir()] if d.is_dir() else None; d.is_dir() and d.rmdir()
+
+def main():
+    a = sys.argv[1:] or ["help"]; cmd, rest = a[0], a[1:]
+    acts = {"star": star, "relative": relative, "link": link, "run": run, "code": code, "compare": compare}
+    if cmd in acts and rest: acts[cmd](rest)
+    elif cmd == "path" and rest: clip("\n".join(rest)); say("Path copied", "\n".join(rest[:3]))
+    elif cmd == "big" and rest: big(rest[0])
+    elif cmd == "get": print(json.dumps(settings()))
+    elif cmd == "set" and len(rest) == 2: change(*rest)
+    elif cmd == "profile" and len(rest) == 2 and rest[0] in ("save", "use", "delete"): {"save": save, "use": use, "delete": forget}[rest[0]](rest[1])
+    elif cmd == "profile": print("\n".join(profiles()))
+    else: print("aether-files get | set KEY VALUE | profile [save|use|delete NAME] | star|path|relative|link|run|code|compare FILES | big FOLDER"); sys.exit(0 if cmd == "help" else 2)
+main()

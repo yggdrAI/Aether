@@ -1,0 +1,239 @@
+# What Aether consists of: the one list of dependencies, builds and installed files.
+# Read by tools/aether.py. Package names are Arch / CachyOS packages.
+#
+# needs     other components that must be there too
+# requires  packages it cannot work without          optional  package = what it adds
+# makedeps  packages needed only to build
+# files     [source, destination below the home folder, policy]; a source ending in / means its contents
+# policy    replace: program files      backup: configuration, kept as a copy before it is replaced
+#           default: your settings, installed only if there are none
+# rewrite   [file name, pattern, replacement] on staging. @HOME@ in text files always becomes the home folder
+# enable    systemd user units; services marked optional = true are asked about
+
+[build]
+makedeps = ["base-devel", "pkgconf", "rust"]
+
+[component.desktop]
+title = "Hyprland, GTK and kitty configuration"
+requires = ["hyprland", "uwsm", "kitty", "xdg-utils", "xdg-desktop-portal-hyprland", "adw-gtk-theme", "inter-font"]
+optional = { "bibata-cursor-theme" = "the cursor named in the GTK settings", hyprpicker = "colour picker shortcut", btop = "system monitor shortcut" }
+files = [
+  ["configs/hypr/", ".config/hypr/", "backup"],
+  ["configs/gtk-3.0/", ".config/gtk-3.0/", "backup"],
+  ["configs/gtk-4.0/", ".config/gtk-4.0/", "backup"],
+  ["configs/kitty/", ".config/kitty/", "backup"],
+]
+
+[component.aether-shell]
+title = "Aether Shell: bar, dock, launcher, panels, notifications"
+needs = ["desktop"]
+requires = ["quickshell", "ttf-material-symbols-variable", "inter-font", "hypridle", "hyprlock", "hyprsunset", "networkmanager", "bluez", "wireplumber", "pipewire-audio", "upower", "power-profiles-daemon", "brightnessctl", "polkit", "wl-clipboard", "cliphist", "grim", "slurp", "jq", "libnotify", "glib2"]
+optional = { noctalia = "fallback desktop when the shell is stopped or keeps failing", swash = "annotating screenshots without Aether Capture", kdeconnect = "phone link", python-gobject = "screen recording from the Control Center", gst-plugin-pipewire = "screen recording from the Control Center", gst-plugin-va = "recording encoded on the GPU", gst-plugins-ugly = "recording encoded on the processor", ffmpeg = "screen recording from the Control Center" }
+files = [
+  ["configs/quickshell/aether/", ".config/quickshell/aether/", "replace"],
+  ["configs/aether-shell/", ".config/aether-shell/", "default"],
+  ["apps/aether-shell/bin/aether-shell", ".local/bin/aether-shell", "replace"],
+  ["apps/aether-shell/control/record.py", ".local/share/aether-control/record.py", "replace"],
+  ["apps/aether-shell/systemd/aether-shell.service", ".config/systemd/user/aether-shell.service", "replace"],
+  ["apps/aether-shell/systemd/aether-shell-fallback.service", ".config/systemd/user/aether-shell-fallback.service", "replace"],
+  ["apps/aether-shell/systemd/hypridle.service.d/", ".config/systemd/user/hypridle.service.d/", "replace"],
+  ["apps/aether-shell/desktop/", ".local/share/applications/", "replace"],
+  ["apps/aether-shell/icons/", ".local/share/icons/hicolor/scalable/apps/", "replace"],
+]
+enable = ["aether-shell.service"]
+
+[component.aether-wall]
+title = "Aether Wall: still, video and shader wallpapers"
+needs = ["aether-shell", "aether-lock"]
+requires = ["quickshell", "qt6-multimedia", "qt6-shadertools", "libvips", "ffmpeg"]
+files = [
+  ["configs/quickshell/aether-wall/", ".config/quickshell/aether-wall/", "replace"],
+  ["configs/aether-wall/config.json", ".config/aether-wall/config.json", "default"],
+  ["configs/aether-wall/README.md", ".config/aether-wall/README.md", "replace"],
+  ["apps/aether-wall/bin/aether-wall", ".local/bin/aether-wall", "replace"],
+  ["apps/aether-wall/systemd/", ".config/systemd/user/", "replace"],
+  ["apps/aether-wall/desktop/", ".local/share/applications/", "replace"],
+  ["apps/aether-wall/icons/", ".local/share/icons/hicolor/scalable/apps/", "replace"],
+  ["apps/aether-wall/wallpapers/", "Pictures/Wallpapers/", "default"],
+]
+enable = ["aether-wall.service"]
+
+[component.aether-lock]
+title = "Aether Lock: lock screen, with hyprlock behind it"
+needs = ["aether-shell"]
+requires = ["quickshell", "hyprlock", "qt6-multimedia"]
+files = [
+  ["configs/quickshell/aether-lock/", ".config/quickshell/aether-lock/", "replace"],
+  ["apps/aether-lock/bin/aether-lock", ".local/bin/aether-lock", "replace"],
+  ["apps/aether-lock/systemd/", ".config/systemd/user/", "replace"],
+  ["apps/aether-lock/desktop/", ".local/share/applications/", "replace"],
+]
+
+[component.aether-apps]
+title = "Aether Apps: application manager"
+needs = ["aether-shell", "aether-wall"]
+requires = ["quickshell", "python", "pacman-contrib", "expac", "polkit", "libnotify"]
+optional = { flatpak = "Flatpak applications", paru = "building AUR packages", git = "building AUR packages" }
+files = [
+  ["configs/quickshell/aether-apps/", ".config/quickshell/aether-apps/", "replace"],
+  ["configs/aether-apps/overrides.json", ".config/aether-apps/overrides.json", "default"],
+  ["apps/aether-apps/aetherapps/", ".local/share/aether-apps/aetherapps/", "replace"],
+  ["apps/aether-apps/README.md", ".local/share/aether-apps/README.md", "replace"],
+  ["apps/aether-apps/bin/aether-apps", ".local/bin/aether-apps", "replace"],
+  ["apps/aether-apps/systemd/", ".config/systemd/user/", "replace"],
+  ["apps/aether-apps/desktop/", ".local/share/applications/", "replace"],
+  ["apps/aether-apps/icons/", ".local/share/icons/hicolor/scalable/apps/", "replace"],
+]
+enable = ["aether-apps.socket", "aether-apps-check.timer"]
+
+[component.aether-keys]
+title = "Aether Keys: shortcut manager"
+needs = ["aether-shell", "aether-wall", "aether-apps"]
+requires = ["quickshell", "python", "lua", "wl-clipboard", "libpulse"]
+files = [
+  ["configs/quickshell/aether-keys/", ".config/quickshell/aether-keys/", "replace"],
+  ["apps/aether-keys/aether_keys/", ".local/share/aether-keys/aether_keys/", "replace"],
+  ["apps/aether-keys/README.md", ".local/share/aether-keys/README.md", "replace"],
+  ["apps/aether-keys/bin/aether-keys", ".local/bin/aether-keys", "replace"],
+  ["apps/aether-keys/desktop/", ".local/share/applications/", "replace"],
+  ["apps/aether-keys/icons/", ".local/share/icons/hicolor/scalable/apps/", "replace"],
+]
+
+[component.aether-files]
+title = "Aether Files: Dolphin style, sidebar, icons and actions"
+needs = ["aether-shell"]
+requires = ["dolphin", "python", "kconfig", "breeze-icons", "libnotify", "wl-clipboard"]
+makedeps = ["qt6-base", "kio", "kbookmarks", "kcoreaddons", "kconfig", "solid", "kitemviews", "kcompletion", "kservice", "breeze-icons", "ttf-material-symbols-variable"]
+optional = { meld = "Compare in the right-click menu", code = "Open in VS Code", qt6ct = "colours of other Qt programs" }
+files = [
+  ["configs/aether-files/", ".config/aether-files/", "default"],
+  ["apps/aether-files/bin/aether-files", ".local/bin/aether-files", "replace"],
+  ["apps/aether-files/places.py", ".local/share/aether-files/places.py", "replace"],
+  ["apps/aether-files/settings.sh", ".local/share/aether-files/settings.sh", "replace"],
+  ["apps/aether-files/after-packages.sh", ".local/share/aether-files/after-packages.sh", "replace"],
+  ["apps/aether-files/style/", ".local/share/aether-files/style/", "replace"],
+  ["apps/aether-files/nav/", ".local/share/aether-files/nav/", "replace"],
+  ["apps/aether-files/icons/", ".local/share/aether-files/icons/", "replace"],
+  ["apps/aether-files/servicemenus/", ".local/share/kio/servicemenus/", "replace"],
+  ["apps/aether-files/kxmlgui/dolphinui.rc", ".local/share/kxmlgui5/dolphin/dolphinui.rc", "backup"],
+  ["apps/aether-files/environment.d/", ".config/environment.d/", "replace"],
+  ["apps/aether-files/systemd/", ".config/systemd/user/", "replace"],
+]
+[[component.aether-files.build]]
+kind = "make"
+dir = "apps/aether-files/style"
+out = [["libaetherstyle.so", ".local/lib/qt6/plugins/styles/libaetherstyle.so"]]
+[[component.aether-files.build]]
+kind = "make"
+dir = "apps/aether-files/nav"
+out = [["libaethernav.so", ".local/lib/qt6/plugins/aether/libaethernav.so"]]
+[[component.aether-files.build]]
+kind = "make"
+dir = "apps/aether-files/icons"
+target = "theme"
+out = [["aether-glass/", ".local/share/icons/aether-glass/"], ["glyphs", ".local/share/aether-files/icons/glyphs"]]
+
+[component.aether-bars]
+title = "Aether Bars: window buttons, a Hyprland plugin"
+needs = ["desktop"]
+requires = ["hyprland"]
+makedeps = ["hyprland", "lua", "cairo", "pixman", "libdrm", "libinput", "wayland", "libxkbcommon"]
+files = [["apps/aether-bars/", ".local/share/aether-bars/", "replace"]]
+[[component.aether-bars.build]]
+kind = "make"
+dir = "apps/aether-bars"
+out = [["aetherbars.so", ".local/share/aether-bars/aetherbars.so"], ["aetherbars.so.version", ".local/share/aether-bars/aetherbars.so.version"]]
+
+[component.aether-nexus]
+title = "Aether Nexus: search, commands and assistant"
+needs = ["aether-shell"]
+requires = ["quickshell", "curl", "python", "systemd", "wl-clipboard"]
+optional = { bubblewrap = "plugins", libsecret = "keys in the keyring instead of sealed files", ollama = "a local assistant" }
+rewrite = [["aether-nexus.desktop", "@BIN@", "@HOME@/.local/bin/aether-nexus"]]
+files = [
+  ["configs/quickshell/aether-nexus/", ".config/quickshell/aether-nexus/", "replace"],
+  ["apps/aether-nexus/plugins/", ".local/share/aether-nexus/plugins/", "replace"],
+  ["apps/aether-nexus/README.md", ".local/share/aether-nexus/README.md", "replace"],
+  ["apps/aether-nexus/install/aether-nexus.service", ".config/systemd/user/aether-nexus.service", "replace"],
+  ["apps/aether-nexus/install/aether-nexus-window.service", ".config/systemd/user/aether-nexus-window.service", "replace"],
+  ["apps/aether-nexus/install/aether-nexus.desktop", ".local/share/applications/aether-nexus.desktop", "replace"],
+  ["apps/aether-nexus/install/aether-nexus.svg", ".local/share/icons/hicolor/scalable/apps/aether-nexus.svg", "replace"],
+]
+links = [[".local/bin/aether-nexus", "../lib/aether-nexus/aether-nexus"]]
+enable = ["aether-nexus.service", "aether-nexus-window.service"]
+[[component.aether-nexus.build]]
+kind = "cargo"
+dir = "apps/aether-nexus/src"
+out = [["aether-nexus", ".local/lib/aether-nexus/aether-nexus"]]
+
+[component.aether-sonora]
+title = "Aether Sonora: music studio"
+optional_component = true
+needs = ["aether-shell", "aether-lock"]
+requires = ["quickshell", "python", "python-gobject", "python-requests", "gst-plugins-base-libs", "gst-plugin-pipewire", "ffmpeg", "pipewire", "pipewire-audio", "zenity", "systemd"]
+optional = { spotify-launcher = "control of the Spotify app" }
+rewrite = [["aether-sonora.desktop", "^Exec=aether-sonora", "Exec=@HOME@/.local/bin/aether-sonora"]]
+files = [
+  ["configs/quickshell/aether-sonora/", ".config/quickshell/aether-sonora/", "replace"],
+  ["apps/aether-sonora/aether_sonora/", ".local/lib/aether-sonora/aether_sonora/", "replace"],
+  ["apps/aether-sonora/aether-sonora-cli", ".local/lib/aether-sonora/aether-sonora-cli", "replace"],
+  ["apps/aether-sonora/aether-sonora.sh", ".local/bin/aether-sonora", "replace"],
+  ["apps/aether-sonora/aether-sonora.service", ".config/systemd/user/aether-sonora.service", "replace"],
+  ["apps/aether-sonora/aether-sonora.desktop", ".local/share/applications/aether-sonora.desktop", "replace"],
+  ["apps/aether-sonora/aether-sonora.svg", ".local/share/icons/hicolor/scalable/apps/aether-sonora.svg", "replace"],
+]
+enable = ["aether-sonora.service"]
+[[component.aether-sonora.build]]
+kind = "cargo"
+dir = "apps/aether-sonora/dsp"
+out = [["aether-sonora-dsp", ".local/lib/aether-sonora/aether-sonora-dsp"]]
+
+[component.aether-omen]
+title = "Aether Omen: hardware monitor, made for the HP Omen 16"
+optional_component = true
+needs = ["aether-shell"]
+requires = ["quickshell", "systemd", "power-profiles-daemon", "udisks2", "upower"]
+optional = { nvidia-utils = "readings of an NVIDIA card", mangohud = "frame rates and the game overlay", lib32-mangohud = "the same for 32-bit games", polkit = "the fan buttons (install-fan-control.sh, needs administrator rights)" }
+rewrite = [["aether-omen.desktop", "^Exec=aether-omen", "Exec=@HOME@/.local/bin/aether-omen"]]
+files = [
+  ["configs/quickshell/aether-omen/", ".config/quickshell/aether-omen/", "replace"],
+  ["apps/aether-omen/aether-omen", ".local/bin/aether-omen", "replace"],
+  ["apps/aether-omen/aether-omen.service", ".config/systemd/user/aether-omen.service", "replace"],
+  ["apps/aether-omen/aether-omen.desktop", ".local/share/applications/aether-omen.desktop", "replace"],
+  ["apps/aether-omen/aether-omen.svg", ".local/share/icons/hicolor/scalable/apps/aether-omen.svg", "replace"],
+  ["apps/aether-omen/README.md", ".local/share/aether-omen/README.md", "replace"],
+  ["apps/aether-omen/fan-control", ".local/share/aether-omen/fan-control", "replace"],
+  ["apps/aether-omen/install-fan-control.sh", ".local/share/aether-omen/install-fan-control.sh", "replace"],
+  ["apps/aether-omen/org.aether.omen.policy", ".local/share/aether-omen/org.aether.omen.policy", "replace"],
+]
+enable = ["aether-omen.service"]
+[[component.aether-omen.build]]
+kind = "cargo"
+dir = "apps/aether-omen/src"
+out = [["aether-omen", ".local/lib/aether-omen/aether-omen"]]
+
+[component.aether-capture]
+title = "Aether Capture: screenshots, recordings, editor"
+needs = ["aether-shell"]
+requires = ["quickshell", "grim", "wl-clipboard", "ffmpeg", "sqlite", "libpulse"]
+makedeps = ["sqlite", "hyprland", "cairo", "pixman", "libdrm", "libinput", "wayland", "libxkbcommon"]
+optional = { gpu-screen-recorder = "recording, pause, instant replay, single windows", wf-recorder = "a second way to record", tesseract-data-eng = "reading text in pictures", zxing-cpp = "QR and barcodes" }
+rewrite = [["aether-capture.desktop", "^Exec=aether-capture", "Exec=@HOME@/.local/bin/aether-capture"]]
+files = [
+  ["configs/quickshell/aether-capture/", ".config/quickshell/aether-capture/", "replace"],
+  ["apps/aether-capture/aether-capture", ".local/bin/aether-capture", "replace"],
+  ["apps/aether-capture/aether-capture.service", ".config/systemd/user/aether-capture.service", "replace"],
+  ["apps/aether-capture/aether-capture.socket", ".config/systemd/user/aether-capture.socket", "replace"],
+  ["apps/aether-capture/aether-capture.desktop", ".local/share/applications/aether-capture.desktop", "replace"],
+  ["apps/aether-capture/aether-capture.svg", ".local/share/icons/hicolor/scalable/apps/aether-capture.svg", "replace"],
+]
+enable = ["aether-capture.socket"]
+[[component.aether-capture.build]]
+kind = "cargo"
+dir = "apps/aether-capture/src"
+out = [["aether-capture", ".local/lib/aether-capture/aether-capture"]]
+[[component.aether-capture.build]]
+kind = "make"
+dir = "apps/aether-capture/see"
+optional = true # without it, menus are found only from the picture
+out = [["aether-see.so", ".local/lib/aether-capture/aether-see.so"], ["aether-see.so.version", ".local/lib/aether-capture/aether-see.so.version"]]

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Aether Capture: opens its windows; everything else is a message to the service.
+B="${CAP:-$HOME/.local/lib/aether-capture/aether-capture}"; U="${CAPTURE_UI:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/aether-capture}"
+# Drawn by the Radeon, so that a window never wakes the RTX
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json QT_LOGGING_RULES="quickshell.io.socket.warning=false" MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+win() { timeout 3 qs -p "$U/shell.qml" ipc call aether-capture "$@" >/dev/null 2>&1; }
+case "${1:-open}" in
+  open)  shift; if win open "${1:-overview}" "${2:-0}"; then hyprctl dispatch 'hl.dsp.focus({ window = "class:aether-capture" })' >/dev/null; exit; fi
+         [ -n "$1" ] && export CAPTURE_PAGE="$1" CAPTURE_ID="${2:-0}"; exec qs --no-color -p "$U/shell.qml" ;;
+  edit)  [ -f "$2" ] || { echo "Which picture?" >&2; exit 1; }; id=$("$B" import "$2" | sed -n 's/^  "id": \([0-9]*\).*/\1/p'); [ -n "$id" ] && exec "$0" open editor "$id" ;;
+  _pin)  shift; timeout 3 qs -p "$U/pins.qml" ipc call pins add "$@" >/dev/null 2>&1 && exit; export PIN_FIRST="$1|$3|$4|$2"; exec qs --no-color -p "$U/pins.qml" ;;
+  close) win close ;;
+  log)   journalctl --user -u aether-capture --no-pager -n 50 ;;
+  help|-h|--help) exec "$B" help ;;
+  *)     exec "$B" "$@" ;;
+esac

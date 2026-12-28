@@ -1,0 +1,13 @@
+[Unit]
+Description=Aether Capture: screenshots and recordings
+Requires=aether-capture.socket
+After=aether-capture.socket
+
+[Service]
+ExecStart=%h/.local/lib/aether-capture/aether-capture daemon
+# After a crash nobody is recording any more, and nothing listens to clicks and keys
+ExecStopPost=/bin/sh -c 'echo {} > "%t/aether-capture/state.json"; hyprctl eval "if Capture then Capture.off() end" >/dev/null 2>&1 || true'
+Environment=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+UMask=0077
+KillMode=mixed
+TimeoutStopSec=25

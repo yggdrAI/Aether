@@ -1,0 +1,17 @@
+[Unit]
+Description=Aether Nexus window
+PartOf=graphical-session.target
+After=graphical-session.target aether-nexus.service
+Wants=aether-nexus.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+ExecStart=/usr/bin/qs -c aether-nexus --no-color
+Restart=on-failure
+RestartSec=2
+# Drawn by the Radeon, so that the window never wakes the RTX
+Environment=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+Environment="MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+
+[Install]
+WantedBy=graphical-session.target

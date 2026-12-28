@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Window Settings
+Comment=How new windows open, their size and place
+Exec=@HOME@/.local/bin/aether-wall open windows
+Icon=aether-settings
+Categories=Settings;
+Keywords=windows;floating;tiling;snap;size;

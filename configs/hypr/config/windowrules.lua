@@ -1,7 +1,7 @@
 -- Window rules wiki https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
 -- Generic floating position
--- mono-float.lua remembers sizes instead: this one also kept the size of a snapped window
+-- aether-float.lua remembers sizes instead: this one also kept the size of a snapped window
 -- hl.window_rule({ match = { float = true }, persistent_size = true })
 
 -- Picture-in-Picture

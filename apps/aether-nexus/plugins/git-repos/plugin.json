@@ -1,0 +1,13 @@
+{
+  "name": "Git repositories",
+  "version": "1.0",
+  "icon": "commit",
+  "description": "Your repositories in ~/Projects with branch and open changes",
+  "permissions": { "network": false, "files": [{ "path": "~/Projects", "write": false }], "secrets": [] },
+  "exec": { "run": ["python3", "-I", "main.py"], "needs": ["python3", "git"], "timeout": 10 },
+  "commands": [
+    { "name": "repos", "title": "Git repositories", "description": "repos [name]", "live": true,
+      "input": { "type": "object", "properties": { "name": { "type": "string", "description": "part of the name" } } },
+      "output": { "type": "list" } }
+  ]
+}

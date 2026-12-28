@@ -1,0 +1,29 @@
+#!/bin/sh
+# Aether Keys, the shortcut manager: opens the window, and a few commands for the terminal.
+A="$HOME/.local/share/aether-keys"
+window() { timeout 3 qs -c aether-keys ipc call aether-keys "$@" >/dev/null 2>&1; }
+front() { hyprctl dispatch 'hl.dsp.focus({ window = "class:aether-keys" })' >/dev/null; }
+start() { # quick, page, argument. Drawn by the Radeon that runs the screen.
+  export KEYSTATION_QUICK="$1" KEYSTATION_PAGE="$2" KEYSTATION_ARG="$3"
+  export MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+  export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json QT_LOGGING_RULES="quickshell.io.socket.warning=false"
+  exec qs -c aether-keys --no-color
+}
+back() { cd "$A" && exec python3 -m aether-keys "$@"; }
+case "${1:-open}" in
+  open)   if window open "${2:-}" "${3:-}"; then front; else start 0 "${2:-}" "${3:-}"; fi ;;
+  toggle) window toggle false || start 0 "" "" ;;
+  quick)  window toggle true || start 1 "" "" ;;
+  list|find|check|conflicts|profile|undo|backup|history|export|sources|sound-output) back "$@" ;;
+  *) cat <<T
+aether-keys [open [page]]   open the window; pages: shortcuts apps conflicts test profiles history sources new
+aether-keys quick           small window for looking something up
+aether-keys find WORDS      for example: aether-keys find how do I move a window
+aether-keys check KEYS      who uses it: aether-keys check super shift s
+aether-keys list | conflicts | history | sources
+aether-keys profile [NAME]  list profiles, or switch
+aether-keys undo            take back the last change
+aether-keys backup | export [FILE]
+T
+  [ "$1" = help ] || [ "$1" = --help ] || exit 2 ;;
+esac

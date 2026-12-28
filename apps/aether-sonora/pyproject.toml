@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-sonora"
+version = "1.0.0"
+description = "Aether Sonora: music service"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["PyGObject", "requests"]
+
+# Started by aether-sonora-cli, so there are no console scripts. GStreamer and PipeWire are system packages (packaging/manifest.toml).
+[tool.setuptools]
+packages = ["aether-sonora"]
