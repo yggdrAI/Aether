@@ -87,14 +87,15 @@ The result is intended to feel like one product rather than a pile of separately
 
 <div align="center">
 
-<img src="assets/screenshots/aether-dock.gif" alt="Aether dock interaction, application launching and hover behaviour" width="48%">
-<img src="assets/screenshots/aether-notifications.png" alt="Aether notification centre and notification presentation" width="48%">
+<img src="assets/screenshots/aether-dock.gif" alt="Aether dock interaction, application launching and hover behaviour" width="72%">
+
+<p><sub>The dock brings launching, focusing and quick application access into a compact, animated surface.</sub></p>
+
+<img src="assets/screenshots/aether-notifications.png" alt="Aether notification centre and notification presentation" width="72%">
+
+<p><sub>Notifications are collected into a consistent desktop surface, alongside the shell’s other quick-access controls.</sub></p>
 
 </div>
-
-<p align="center"><sub>Notifications are collected into a consistent desktop surface, alongside the shell’s other quick-access controls.</sub></p>
-
-<p align="center"><sub>The dock brings launching, focusing and quick application access into a compact, animated surface.</sub></p>
 
 ---
 
